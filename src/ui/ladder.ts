@@ -68,7 +68,7 @@ const MODELS: Record<AlgorithmId, LadderModel> = {
       const p = 2 ** bits;
       return p / Math.log(p);
     },
-    note: 'One division per prime below the factor: linear in the factor itself, so every extra bit doubles the work.',
+    note: 'The curve estimates the number of primes up to x as x / ln(x), using x = 2^b for a b-bit scale. From 8 to 12 bits the estimate rises from 46 to 492 divisions, about 10.7 times as many.',
     measure: (rec) => {
       const why = rec.outcome.trace.why;
       if (!why || why.kind !== 'small-factor') return null;

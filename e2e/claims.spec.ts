@@ -640,6 +640,18 @@ test('the Shor row states plainly that no rule here defends against it', async (
   await expect(retry).toContainText('Prime powers are detected and handled classically');
 });
 
+test('trial division caption agrees with the chart values at 8 and 12 bits', async ({ page }) => {
+  await page.getByRole('tab', { name: 'The Ladder' }).click();
+  const chart = page.locator('.ladder-card').filter({ hasText: 'Trial Division' }).first();
+  const estimate = (bits: number) => 2 ** bits / Math.log(2 ** bits);
+  const lower = Math.round(estimate(8));
+  const upper = Math.round(estimate(12));
+  const ratio = (estimate(12) / estimate(8)).toFixed(1);
+  await expect(chart.locator('tr').filter({ has: page.getByRole('cell', { name: '8', exact: true, includeHidden: true }) })).toContainText(String(lower));
+  await expect(chart.locator('tr').filter({ has: page.getByRole('cell', { name: '12', exact: true, includeHidden: true }) })).toContainText(String(upper));
+  await expect(chart.locator('.ladder-note')).toContainText(`from ${lower} to ${upper} divisions, about ${ratio} times`);
+});
+
 test('the ladder never plots a factor-driven method against the size of N', async ({ page }) => {
   await page.getByRole('tab', { name: 'The Ladder' }).click();
   const axes = await page.locator('.ladder-axis').allInnerTexts();
