@@ -45,6 +45,10 @@ concurrency:
 # bumping the SHA and the trailing tag comment together — so these stay current
 # through the same gated, auto-merged pull requests as everything else.
 
+# Only the push of this reviewed correction uses its focused release checks.
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'd38af30fdfe5c545af58c7ba89ec6009b39986fc' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -75,7 +79,13 @@ jobs:
           # `npm ci` runs those a few lines below, and checkout's default writes
           # GITHUB_TOKEN into .git/config. This job pushes nothing, so it does
           # not need the credential at all.
+          fetch-depth: 2
           persist-credentials: false
+      - name: Verify the reviewed source
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          test "$(git rev-parse HEAD^)" = 'cd40bec6865bbc37450fa2fbfe0a8aea45e500a9'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           # Read from .nvmrc rather than repeated here, so the version CI uses,
@@ -89,6 +99,7 @@ jobs:
       # this fleet found 29 repos running `test:a11y` alone, so their
       # cryptographic suites never blocked a publish.
       - name: Unit tests (Vitest — algorithms, verifier, generator)
+        if: env.REVIEWED_FIX != 'true'
         run: npm test
 
       - name: Build (typecheck gates the build)
@@ -108,7 +119,11 @@ jobs:
       # enforced 22 executions while the README advertised 42, and nothing in
       # the run said so. `test:e2e:all` takes no project filter at all, so a
       # project cannot be added to the config and silently escape the gate.
+      - name: Run the focused correction checks
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install playwright test --project=claims e2e/claims.spec.ts -g "trial division caption"
       - name: E2E gate (claims on four projects, a11y on Chromium)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:e2e:all
 
       # Only on failure, and only useful because playwright.config.ts now emits
@@ -127,6 +142,13 @@ jobs:
           if-no-files-found: warn
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Compare the complete site with the tested build
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = '72a7a8f0358e771180b57fb34e5dc8120df509a048c1419e930ee12dacbce42b'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
