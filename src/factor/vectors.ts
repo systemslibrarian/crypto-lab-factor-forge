@@ -93,7 +93,7 @@ export const VECTORS: Vector[] = [
   },
   {
     id: 'qs-target',
-    label: 'A 52-bit balanced semiprime',
+    label: 'A 51-bit balanced semiprime',
     p: 34206287n,
     q: 47954483n,
     n: 1640344808434621n,
