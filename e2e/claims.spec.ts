@@ -1069,3 +1069,27 @@ test('shape verdicts distinguish inputs below two and probable primes', async ({
   await expect(shape).toContainText('probably prime');
   await expect(shape).not.toContainText('nothing to factor');
 });
+
+test('balanced preset and recursive evidence stay bound to valid current input', async ({ page }) => {
+  await page.goto('./');
+  const preset = page.locator('#preset');
+  await expect(preset.locator('option[value="qs-target"]')).toContainText('51-bit balanced semiprime');
+
+  const input = page.locator('#n-input');
+  const tree = page.locator('#tree-out');
+  const run = page.locator('#tree-run');
+  await input.fill('15');
+  await run.click();
+  await expect(tree).toContainText(/N = (3 × 5|5 × 3)/);
+
+  await input.fill('not a number');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(tree).toBeEmpty();
+  await expect(run).toBeDisabled();
+
+  await input.fill('618970019642690137449562111');
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect(tree).toContainText('passing the displayed probabilistic Miller-Rabin test');
+  await expect(tree).not.toContainText('confirmed prime');
+});
