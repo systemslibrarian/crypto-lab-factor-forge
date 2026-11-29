@@ -171,9 +171,15 @@ export function mountRacePanel(root: HTMLElement, runner: Runner): () => void {
   );
   const treeBtn = el('button', { class: 'btn', id: 'tree-run', type: 'button' }, 'Factor N completely');
   const treeOut = el('div', { id: 'tree-out', role: 'status', 'aria-live': 'polite' });
+  let treeInputValid = state.n >= 2n;
+  let treeBusy = false;
   treeBtn.addEventListener('click', () => {
-    if (isDisabled(treeBtn)) return;
-    void runTree(runner, treeBtn, treeOut);
+    if (isDisabled(treeBtn) || !treeInputValid || treeBusy) return;
+    treeBusy = true;
+    void runTree(runner, treeBtn, treeOut).finally(() => {
+      treeBusy = false;
+      setDisabled(treeBtn, !treeInputValid);
+    });
   });
   treeCard.append(treeBtn, treeOut);
   root.append(treeCard);
@@ -194,13 +200,17 @@ export function mountRacePanel(root: HTMLElement, runner: Runner): () => void {
     const v = VECTORS.find((x) => x.id === preset.value);
     if (!v) return;
     nInput.value = String(v.n);
-    applyN(nInput, shapeBox, treeBtn, treeOut);
+    treeInputValid = applyN(nInput, shapeBox);
+    clear(treeOut);
+    setDisabled(treeBtn, treeBusy || !treeInputValid);
     announceRetirement();
   });
 
   nInput.addEventListener('input', () => {
     preset.value = '';
-    applyN(nInput, shapeBox, treeBtn, treeOut);
+    treeInputValid = applyN(nInput, shapeBox);
+    clear(treeOut);
+    setDisabled(treeBtn, treeBusy || !treeInputValid);
     announceRetirement();
   });
 
@@ -221,7 +231,8 @@ export function mountRacePanel(root: HTMLElement, runner: Runner): () => void {
     void copyPermalink(permalink);
   });
 
-  applyN(nInput, shapeBox, treeBtn, treeOut);
+  treeInputValid = applyN(nInput, shapeBox);
+  setDisabled(treeBtn, !treeInputValid);
   renderBoard(board, runner);
 
   // The shell (including the textarea the reader is typing in) is built once;
@@ -230,7 +241,7 @@ export function mountRacePanel(root: HTMLElement, runner: Runner): () => void {
     renderBoard(board, runner);
     const busy = anyRunning();
     setDisabled(cancel, !busy);
-    setDisabled(runAll, busy);
+    setDisabled(runAll, busy || state.n < 2n);
     renderWorkerNote(workerNote, runner);
   };
 }
@@ -270,23 +281,17 @@ async function copyPermalink(btn: HTMLElement): Promise<void> {
   }, 1600);
 }
 
-function applyN(
-  input: HTMLTextAreaElement,
-  shapeBox: HTMLElement,
-  treeBtn: HTMLElement,
-  treeOut: HTMLElement
-): void {
+function applyN(input: HTMLTextAreaElement, shapeBox: HTMLElement): boolean {
   const raw = input.value.replace(/[\s,_]/g, '');
   clear(shapeBox);
-  // A factor tree is evidence about one exact input. Retire it on every edit,
-  // including invalid text that cannot become the next state value.
-  clear(treeOut);
-  setDisabled(treeBtn, true);
   if (!/^\d+$/.test(raw)) {
+    // Retire every result tied to the prior integer. Keeping the old N in the
+    // store while the visible input is invalid lets its controls publish stale
+    // claims against text that is no longer an experiment at all.
     setN(0n);
     input.setAttribute('aria-invalid', 'true');
     shapeBox.append(verdict('fail', 'N must be a decimal integer.', 'Digits only — no letters, no hex.'));
-    return;
+    return false;
   }
   if (raw.length > MAX_DIGITS) {
     setN(0n);
@@ -298,17 +303,15 @@ function applyN(
         'Beyond that the sieve stops finishing inside a browser tab, and a demo that never finishes teaches nothing.'
       )
     );
-    return;
+    return false;
   }
   const n = BigInt(raw);
   input.setAttribute('aria-invalid', String(n < 2n));
   setN(n);
   if (n < 2n) {
     shapeBox.append(verdict('fail', 'N must be at least 2.', 'Choose an integer of 2 or greater for this exercise.'));
-    return;
+    return false;
   }
-  setDisabled(treeBtn, false);
-
   const shape = describeShape(n);
   const bits = shape.bits;
   const notes: HTMLElement[] = [];
@@ -344,6 +347,7 @@ function applyN(
   }
   for (const nn of notes) shapeBox.append(nn);
   shapeBox.append(el('div', { class: 'bignum', text: groupDigits(raw) }));
+  return true;
 }
 
 function renderBoard(board: HTMLElement, runner: Runner): void {
@@ -460,7 +464,7 @@ function raceRow(id: AlgorithmId, runner: Runner): HTMLElement {
     { class: 'btn', type: 'button', 'data-run': id, 'data-focus-key': `run-${id}` },
     busy ? 'Running…' : state_.kind === 'idle' ? 'Run' : 'Run again'
   );
-  setDisabled(btn, busy);
+  setDisabled(btn, busy || state.n < 2n);
   btn.addEventListener('click', () => {
     if (isDisabled(btn)) return;
     void runOne(runner, id);
@@ -560,9 +564,9 @@ async function runTree(runner: Runner, btn: HTMLElement, out: HTMLElement): Prom
   // The WHOLE tree, not just the root: a stuck composite at any depth means the
   // factorization is incomplete however green the top looks.
   const stuck = firstStuck(node);
-  const primeChecks = leaves.map((v) => ({ value: v, verdict: millerRabin(BigInt(v)) }));
-  const composite = primeChecks.find((check) => !check.verdict.prime)?.value;
-  const probableOnly = primeChecks.some((check) => !check.verdict.deterministic);
+  const leafPrimality = leaves.map((value) => ({ value, verdict: millerRabin(BigInt(value)) }));
+  const composite = leafPrimality.find(({ verdict: prime }) => !prime.prime)?.value;
+  const allDeterministic = leafPrimality.every(({ verdict: prime }) => prime.deterministic);
 
   if (stuck || product !== ctx.n || composite) {
     out.append(
@@ -580,7 +584,9 @@ async function runTree(runner: Runner, btn: HTMLElement, out: HTMLElement): Prom
       verdict(
         'pass',
         `N = ${leaves.join(' × ')}`,
-        `${leaves.length} factors, each ${probableOnly ? 'passing the displayed probabilistic Miller-Rabin test' : 'proven prime by the deterministic Miller-Rabin base set at this size'}, and their product recomputed back to N. Recursion took ${res.ms.toFixed(1)} ms in total.`
+        allDeterministic
+          ? `${leaves.length} factors, each established prime by the proven deterministic Miller-Rabin base set at this size, and their product recomputed back to N. Recursion took ${res.ms.toFixed(1)} ms in total.`
+          : `${leaves.length} factors, each passing the displayed probabilistic Miller-Rabin test, and their product recomputed back to N. At least one leaf exceeds the proven deterministic bound, so this is probable-prime evidence rather than a proof of primality. Recursion took ${res.ms.toFixed(1)} ms in total.`
       )
     );
   }

@@ -584,6 +584,25 @@ test('the recursive tree splits a three-factor N and names each split', async ({
   const leaves = m![1].split('×').map((s) => BigInt(s.trim()));
   expect(leaves.length).toBe(3);
   expect(leaves.reduce((a, b) => a * b, 1n)).toBe(446536200662911111n);
+
+  await page.locator('#n-input').fill('not a number');
+  await expect(page.locator('#tree-out')).toBeEmpty();
+  await expect(page.getByRole('button', { name: 'Factor N completely' })).toBeDisabled();
+  await expect(page.locator('[data-run="rho"]')).toBeDisabled();
+});
+
+test('the recursive tree does not certify a probable-prime leaf above the deterministic bound', async ({ page }) => {
+  await setN(page, 618970019642690137449562111n);
+  await page.getByRole('button', { name: 'Factor N completely' }).click();
+  const result = page.locator('#tree-out .verdict-pass');
+  await expect(result).toBeVisible({ timeout: 120_000 });
+  await expect(result).toContainText('probable-prime evidence rather than a proof of primality');
+  await expect(result).not.toContainText('each established prime');
+});
+
+test('pinned labels agree with the measured modulus bit length', async ({ page }) => {
+  const option = page.locator('#preset option[value="qs-target"]');
+  await expect(option).toHaveText('A 51-bit balanced semiprime — 51-bit N');
 });
 
 /**
