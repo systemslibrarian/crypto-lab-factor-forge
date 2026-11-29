@@ -12,7 +12,7 @@ import { ALGORITHM_ORDER } from '../factor/registry';
 import { VECTORS } from '../factor/vectors';
 import { describeShape } from '../verify/verify';
 import { treeLeaves, type TreeNode } from '../factor/tree';
-import { isProbablePrime } from '../factor/primality';
+import { millerRabin } from '../factor/primality';
 import { announce, clear, el, groupDigits, isDisabled, setDisabled, table, verdict } from './dom';
 import { exportRun, permalinkFor } from './provenance';
 import { paramsCard } from './params';
@@ -194,13 +194,13 @@ export function mountRacePanel(root: HTMLElement, runner: Runner): () => void {
     const v = VECTORS.find((x) => x.id === preset.value);
     if (!v) return;
     nInput.value = String(v.n);
-    applyN(nInput, shapeBox);
+    applyN(nInput, shapeBox, treeBtn, treeOut);
     announceRetirement();
   });
 
   nInput.addEventListener('input', () => {
     preset.value = '';
-    applyN(nInput, shapeBox);
+    applyN(nInput, shapeBox, treeBtn, treeOut);
     announceRetirement();
   });
 
@@ -221,7 +221,7 @@ export function mountRacePanel(root: HTMLElement, runner: Runner): () => void {
     void copyPermalink(permalink);
   });
 
-  applyN(nInput, shapeBox);
+  applyN(nInput, shapeBox, treeBtn, treeOut);
   renderBoard(board, runner);
 
   // The shell (including the textarea the reader is typing in) is built once;
@@ -270,15 +270,26 @@ async function copyPermalink(btn: HTMLElement): Promise<void> {
   }, 1600);
 }
 
-function applyN(input: HTMLTextAreaElement, shapeBox: HTMLElement): void {
+function applyN(
+  input: HTMLTextAreaElement,
+  shapeBox: HTMLElement,
+  treeBtn: HTMLElement,
+  treeOut: HTMLElement
+): void {
   const raw = input.value.replace(/[\s,_]/g, '');
   clear(shapeBox);
+  // A factor tree is evidence about one exact input. Retire it on every edit,
+  // including invalid text that cannot become the next state value.
+  clear(treeOut);
+  setDisabled(treeBtn, true);
   if (!/^\d+$/.test(raw)) {
+    setN(0n);
     input.setAttribute('aria-invalid', 'true');
     shapeBox.append(verdict('fail', 'N must be a decimal integer.', 'Digits only — no letters, no hex.'));
     return;
   }
   if (raw.length > MAX_DIGITS) {
+    setN(0n);
     input.setAttribute('aria-invalid', 'true');
     shapeBox.append(
       verdict(
@@ -296,6 +307,7 @@ function applyN(input: HTMLTextAreaElement, shapeBox: HTMLElement): void {
     shapeBox.append(verdict('fail', 'N must be at least 2.', 'Choose an integer of 2 or greater for this exercise.'));
     return;
   }
+  setDisabled(treeBtn, false);
 
   const shape = describeShape(n);
   const bits = shape.bits;
@@ -548,7 +560,9 @@ async function runTree(runner: Runner, btn: HTMLElement, out: HTMLElement): Prom
   // The WHOLE tree, not just the root: a stuck composite at any depth means the
   // factorization is incomplete however green the top looks.
   const stuck = firstStuck(node);
-  const composite = leaves.find((v) => !isProbablePrime(BigInt(v)));
+  const primeChecks = leaves.map((v) => ({ value: v, verdict: millerRabin(BigInt(v)) }));
+  const composite = primeChecks.find((check) => !check.verdict.prime)?.value;
+  const probableOnly = primeChecks.some((check) => !check.verdict.deterministic);
 
   if (stuck || product !== ctx.n || composite) {
     out.append(
@@ -566,7 +580,7 @@ async function runTree(runner: Runner, btn: HTMLElement, out: HTMLElement): Prom
       verdict(
         'pass',
         `N = ${leaves.join(' × ')}`,
-        `${leaves.length} factors, each confirmed prime by Miller-Rabin, and their product recomputed back to N. Recursion took ${res.ms.toFixed(1)} ms in total.`
+        `${leaves.length} factors, each ${probableOnly ? 'passing the displayed probabilistic Miller-Rabin test' : 'proven prime by the deterministic Miller-Rabin base set at this size'}, and their product recomputed back to N. Recursion took ${res.ms.toFixed(1)} ms in total.`
       )
     );
   }
