@@ -221,7 +221,7 @@ export const ALGORITHMS: AlgorithmMeta[] = [
     name: 'Lenstra ECM',
     exploits: 'SOME elliptic curve over F_p having smooth order',
     driver: 'curve-order-smoothness',
-    complexity: 'sub-exponential in p, essentially independent of N',
+    complexity: 'expected curve count is sub-exponential in the smallest factor p; each curve costs arithmetic modulo N',
     citation:
       'H. W. Lenstra Jr., "Factoring integers with elliptic curves", Annals of Mathematics 126 (1987) 649-673.',
   },

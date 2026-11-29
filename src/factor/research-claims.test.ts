@@ -22,11 +22,12 @@ describe('research finding boundaries', () => {
   });
 
   it('distinguishes ECM curve count from full-modulus arithmetic cost', () => {
-    const copy = [read('README.md'), read('src/factor/ecm.ts'), read('src/ui/ladder.ts')].join('\n');
+    const copy = [read('README.md'), read('src/factor/ecm.ts'), read('src/factor/types.ts'), read('src/ui/ladder.ts')].join('\n');
     expect(copy).toContain('expected curve count tracks the smallest factor');
     expect(copy).toContain('arithmetic modulo a larger N still costs more on every curve');
     expect(copy).not.toContain('neither depends on how big N is');
     expect(copy).not.toContain('largely independent of `N`');
+    expect(copy).not.toContain('essentially independent of N');
   });
 
   it('records the randomized Shor retry and prime-power boundary', () => {
