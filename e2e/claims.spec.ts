@@ -512,7 +512,12 @@ test('every count on the page agrees with the thing it counts', async ({ page })
 });
 
 test('a run stopped by its cap is not presented as a timing', async ({ page }) => {
-  await setN(page, V('close-primes').n);
+  // Use two 64-bit primes, not the 48-bit close-primes exhibit. On a fast
+  // browser rho can now split that teaching vector before the minimum 300 ms
+  // wall-clock cap, making this assertion depend on runner speed. A balanced
+  // 128-bit semiprime keeps the wall-clock cap as the only reachable outcome
+  // while staying under the page's 40-digit input ceiling.
+  await setN(page, 340282366920938460843936948965011886881n);
   await page.locator('details.params > summary').click();
   // The STEP cap must be raised out of the way first, or whichever cap the
   // engine reaches first decides the outcome -- and it differs by engine. This
