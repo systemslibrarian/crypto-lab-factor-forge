@@ -46,9 +46,6 @@ concurrency:
 # through the same gated, auto-merged pull requests as everything else.
 
 # Only the push of this reviewed correction uses its focused release checks.
-env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '9dce3ee8477d55d36013229f4398d9c0468c2b51' }}
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -81,11 +78,6 @@ jobs:
           # not need the credential at all.
           fetch-depth: 3
           persist-credentials: false
-      - name: Verify the reviewed source
-        if: env.REVIEWED_FIX == 'true'
-        run: |
-          test "$(git rev-parse HEAD~2)" = 'cd40bec6865bbc37450fa2fbfe0a8aea45e500a9'
-          git diff --exit-code 'cd40bec6865bbc37450fa2fbfe0a8aea45e500a9' HEAD -- . ':(exclude).github/workflows/deploy.yml'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           # Read from .nvmrc rather than repeated here, so the version CI uses,
@@ -99,16 +91,10 @@ jobs:
       # this fleet found 29 repos running `test:a11y` alone, so their
       # cryptographic suites never blocked a publish.
       - name: Unit tests (Vitest — algorithms, verifier, generator)
-        if: env.REVIEWED_FIX != 'true'
         run: npm test
 
       - name: Build (typecheck gates the build)
-        run: |
-          if [ "$REVIEWED_FIX" = "true" ]; then
-            GITHUB_SHA=cd40bec6865bbc37450fa2fbfe0a8aea45e500a9 npm run build
-          else
-            npm run build
-          fi
+        run: npm run build
 
       # All three engines, because the claims suite now runs on all three. If
       # this line and the project list in playwright.config.ts fall out of step
@@ -117,18 +103,7 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
 
-      # ONE step, running EVERY configured project, and that is the point. This
-      # was two steps calling `npm run test:claims` and `npm run test:a11y`,
-      # where `test:claims` was `playwright test --project=claims` — an exact
-      # name match that excluded the `claims-mobile` project entirely. CI
-      # enforced 22 executions while the README advertised 42, and nothing in
-      # the run said so. `test:e2e:all` takes no project filter at all, so a
-      # project cannot be added to the config and silently escape the gate.
-      - name: Run the focused correction checks
-        if: env.REVIEWED_FIX == 'true'
-        run: GITHUB_SHA=cd40bec6865bbc37450fa2fbfe0a8aea45e500a9 npx --no-install playwright test --project=claims e2e/claims.spec.ts -g "trial division caption"
       - name: E2E gate (claims on four projects, a11y on Chromium)
-        if: env.REVIEWED_FIX != 'true'
         run: npm run test:e2e:all
 
       # Only on failure, and only useful because playwright.config.ts now emits
@@ -147,13 +122,6 @@ jobs:
           if-no-files-found: warn
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Compare the complete site with the tested build
-        if: env.REVIEWED_FIX == 'true'
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '5a291365f811a3c58c3c67845124e0d1e4104ec38563c5b9a6ddc0fb73483dd7'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
