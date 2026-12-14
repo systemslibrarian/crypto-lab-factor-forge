@@ -267,7 +267,11 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
   // into a named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.addInitScript((t) => {
+    // The shared Python runner creates an opaque-origin sandbox frame. Init
+    // scripts run there too, where localStorage is intentionally unavailable.
+    try { localStorage.setItem('theme', t); } catch { /* top page is asserted below */ }
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot tell
    * this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -281,7 +285,7 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
 
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(6);
+  await expect(page.locator('.tab-btn')).toHaveCount(7);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
   // best-practice, not WCAG-tagged, so `withTags` never runs it — a skip link
@@ -302,7 +306,7 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
 
   // ── The arrival state: Factor N active, board built, nothing run yet ────
   // `mountRacePanel` builds seven idle rows and the shape readout for the
-  // pinned close-primes vector. The other four panels are lazily rendered:
+  // pinned close-primes vector. The other six panels are lazily rendered:
   // hidden AND EMPTY until their tab is first activated — asserted, because
   // "empty" is this lab's tell that a renderer threw (see `watchPageErrors`).
   await expect(page.locator('#panel-race .race-row')).toHaveCount(7);
@@ -804,7 +808,7 @@ async function openTab(page: Page, name: RegExp, panelId: string): Promise<void>
  *    this replaces force-revealed all of it before its only scan.
  *
  *  - EVERY PANEL IS RENDERED LAZILY, so a tab that is never clicked is a
- *    panel that is never even IN the DOM. Each of the five is activated
+ *    panel that is never even IN the DOM. Each panel is activated
  *    through its real tab button and scanned in its own driven states.
  *
  *  - EVERY ERROR AND REJECTION STATE. A malformed private key paints
@@ -832,7 +836,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     await expect(row(algo).locator('.race-time')).toBeVisible({ timeout: 120_000 });
   };
 
-  await scanAt('arrival: the board idle on the close-primes vector, four panels unrendered, parameters shut');
+  await scanAt('arrival: the board idle on the close-primes vector, six panels unrendered, parameters shut');
 
   // ── The shared skip link, focused ───────────────────────────────────────
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
@@ -1002,6 +1006,19 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('Shor: the rules table, the comparison table and the alarm verdict');
 
   await driveCorpusStates(page, theme);
+
+  // ── Shared Python Challenge ─────────────────────────────────────────────
+  await openTab(page, /Challenge/, '#panel-challenge');
+  await expect(page.locator('#student-code')).toBeVisible();
+  await scanAt('Challenge: editor and instructions before Python is loaded');
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 240_000 });
+  await scanAt('Challenge: a completed rejected recovery with measured results');
+  await page.locator('#student-code').fill("def recover(oracle) -> tuple[bytes, bytes]:\n    raise ValueError('accessibility error state')\n");
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 240_000 });
+  await scanAt('Challenge: a student exception with the fail-closed error status');
 
   // ── Hover, which persists after a click ─────────────────────────────────
   await page.getByRole('tab', { name: 'Factor N' }).hover();

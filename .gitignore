@@ -4,6 +4,8 @@ dist
 *.local
 playwright-report
 test-results
+__pycache__/
+*.py[cod]
 
 # The fleet spec document, dropped in here to build against. It belongs to the
 # catalog repo, not to this lab.

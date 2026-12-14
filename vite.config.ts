@@ -1,6 +1,8 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig, configDefaults } from 'vitest/config';
+import pyodideAssets from 'crypto-lab-hidden-bit/vite-pyodide';
+import pythonKit from 'crypto-lab-hidden-bit/vite-python-kit';
 
 /**
  * Build identity, compiled into the bundle.
@@ -29,6 +31,14 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 // resolves to the domain root and 404s under the subpath.
 export default defineConfig({
   base: '/crypto-lab-factor-forge/',
+  plugins: [
+    pyodideAssets(),
+    pythonKit({
+      directory: 'python',
+      fileName: 'factor-forge-python-kit.zip',
+      prefix: 'factor-forge-python-kit',
+    }),
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_COMMIT__: JSON.stringify(process.env.GITHUB_SHA ?? gitCommit()),
@@ -42,6 +52,10 @@ export default defineConfig({
     // whose URL is resolved against import.meta.url, so it keeps working under
     // the Pages project subpath.
     format: 'es',
+  },
+  build: {
+    target: 'es2022',
+    sourcemap: true,
   },
   test: {
     include: ['src/**/*.test.ts'],

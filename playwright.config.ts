@@ -53,14 +53,14 @@ export default defineConfig({
     // deliberate, because the defect this replaces was an exact-match
     // `--project=claims` that silently excluded `claims-mobile` and left CI
     // enforcing half the suite the README advertises.
-    { name: 'claims', testMatch: /claims\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
-    { name: 'claims-mobile', testMatch: /claims\.spec\.ts/, use: { ...devices['Pixel 5'] } },
+    { name: 'claims', testMatch: /(claims|challenge|reading)\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'claims-mobile', testMatch: /(claims|challenge|reading)\.spec\.ts/, use: { ...devices['Pixel 5'] } },
     {
       name: 'claims-firefox',
-      testMatch: /claims\.spec\.ts/,
+      testMatch: /(claims|challenge|reading)\.spec\.ts/,
       use: { ...devices['Desktop Firefox'] },
     },
-    { name: 'claims-webkit', testMatch: /claims\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
+    { name: 'claims-webkit', testMatch: /(claims|challenge|reading)\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
     // Build before serving: `vite preview` only serves whatever is already in

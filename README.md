@@ -28,6 +28,12 @@ and runs batch GCD with product/remainder trees, plus an independent pairwise
 comparison. The mistake is reused prime-generation seeds across keys, not a
 small or unusually shaped single modulus.
 
+The final **Challenge** tab runs student-written Python against fresh proved weak moduli. The
+program chooses Fermat search or Pollard p−1 from the declared structure and returns two fixed-width
+prime factors; the checker independently tests their order, primality and exact product without
+consulting the generator's hidden pair. An always-visible Further reading section ties each exhibit
+to the primary sources checked during the lab's accuracy review.
+
 Every method here is a real implementation over native `BigInt`. Nothing is simulated, nothing is
 approximated, and no result is displayed until an independent verifier has multiplied the claimed
 factors back to `N` and put each through Miller–Rabin.
@@ -129,6 +135,11 @@ limitation is visible in that state.
    collisions, inspect product/remainder trees, compare measured batch and naive
    times, and audit a victim with four bounded single-key searches. Recovery must
    pass the existing independent verifier; a compromised key is an alarm.
+9. **Challenge** — write `recover(oracle) -> tuple[bytes, bytes]` in Python. Each trial generates
+   a fresh 48-bit teaching modulus with nearby primes or a smooth `p − 1`, proves the matching
+   method and a bounded resistance condition, and asks for two ascending unsigned big-endian
+   factors padded to the byte width of `N`. The shared worker enforces timeouts and recovery;
+   the downloadable `python/` kit mirrors the same game with no third-party dependency.
 
 ---
 
@@ -245,8 +256,16 @@ npm test           # the unit suite (Vitest): BigInt core, primality, every
 npm run build      # tsc --noEmit, then vite build
 npm run test:claims  # the claims suite, on every configured browser project
 npm run test:a11y  # axe-core WCAG 2.1 A/AA gate, including 320px
+npm run test:challenge-mutations # 11 Tier A win/checker mutations
 npm run test:corpus-mutations # concrete build/hash/assertion/restore checks
+python3 -m unittest discover -s python/tests -v # offline kit: 5 tests
 ```
+
+Current rollout counts: 12 Vitest files / 175 tests, 220 production browser and claim tests across
+Chromium desktop/mobile, Firefox and WebKit, four production-build accessibility drives, five
+standard-library Python-kit tests, and eleven killed Challenge mutations. The browser solution is
+expected to recover 10/10 proved weak moduli; the trivial `(1, N)` control is expected to recover
+0/10.
 
 - **Unit tests** cover the BigInt core against naive reference implementations (Jacobi against a
   brute-force residue count, `primesBelow` against trial division, `modpow` against repeated
@@ -268,6 +287,10 @@ npm run test:corpus-mutations # concrete build/hash/assertion/restore checks
   smoothness of `p − 1` is re-factored in the test, the ECM curve order is checked against Hasse's
   bound and against its own printed factorization, and the sieve's `x` and `y` are checked to
   satisfy `x² ≡ y² (mod N)` with `x ≢ ±y`.
+- **Challenge and reading browser tests** (`e2e/challenge.spec.ts`, `e2e/reading.spec.ts`) exercise
+  the real self-hosted Python runtime, recovery and negative controls, stale-result lifecycle,
+  duplicate-run guard, runtime failure, exception, wrong schema, timeout recovery, code-only sharing,
+  deep links, base-path assets, the pinned shared release and the visible DOI-checked reading order.
 - **The verifier is isolated.** `src/verify/verify.ts` imports no algorithm module, and a test reads
   the file and asserts its import list to keep it that way — a bug in an algorithm must not also be
   the thing that blesses its own output.
@@ -358,6 +381,31 @@ NVDA, no JAWS. Everything above is automated or measured. Automated tooling is g
 to catch a minority of real accessibility barriers, so a green gate is evidence, not proof.
 Known and unfixed: the first control sits about 1.1 screens down on a 390 x 844 phone, and the
 RSA-rules table scrolls horizontally inside its own region at 320 px.
+
+## Primary Sources
+
+- **Factor N, Trace, The Ladder.** Carl Pomerance, “The Quadratic Sieve Factoring Algorithm,”
+  *Lecture Notes in Computer Science*, 1985, pp. 169–182.
+  [doi:10.1007/3-540-39757-4_17](https://doi.org/10.1007/3-540-39757-4_17). Catalog CL17214.
+- **Factor N, Trace, The Ladder.** H. W. Lenstra, “Factoring Integers with Elliptic Curves,”
+  *The Annals of Mathematics*, vol. 126, no. 3, 1987, p. 649.
+  [doi:10.2307/1971363](https://doi.org/10.2307/1971363). Catalog CL18626.
+- **Shared Primes.** Nadia Heninger, Zakir Durumeric, Eric Wustrow and J. Alex Halderman,
+  “Mining Your Ps and Qs: Detection of Widespread Weak Keys in Network Devices,” 21st USENIX
+  Security Symposium, 2012, pp. 205–220.
+  [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger).
+  Catalog CL21358.
+- **Weak N Forge, Challenge.** Hanno Böck, “Fermat’s factorization method works on RSA keys,
+  sometimes,” IACR Cryptology ePrint Archive, Report 2023/026, 2023.
+  [Official source (no DOI)](https://eprint.iacr.org/2023/026). Catalog EP2023-0026.
+- **Shor & the RSA Rules.** P.W. Shor, “Algorithms for quantum computation: discrete logarithms
+  and factoring,” *Proceedings 35th Annual Symposium on Foundations of Computer Science*, 1994,
+  pp. 124–134. [doi:10.1109/SFCS.1994.365700](https://doi.org/10.1109/SFCS.1994.365700).
+  Catalog CL18223.
+
+The DOI metadata above was checked against Crossref on 2026-12-13. The two no-DOI entries use their
+stable official publisher/archive pages. All five sources were read during the accuracy pass; no
+claim discrepancy required a code or prose change.
 
 ## References
 

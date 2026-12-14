@@ -83,6 +83,7 @@ for (const theme of ['dark'] as const) {
       ['The Ladder', '#panel-ladder'],
       ['Shor', '#panel-shor'],
       ['Shared Primes', '#panel-corpus'],
+      ['Challenge', '#panel-challenge'],
     ] as const) {
       await page.getByRole('tab', { name: new RegExp(name) }).click();
       await expect(page.locator(panel)).toBeVisible();

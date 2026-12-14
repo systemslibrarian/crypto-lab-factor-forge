@@ -15,12 +15,14 @@
     "test:a11y": "playwright test --project=a11y",
     "test:claims": "playwright test --project=\"claims*\"",
     "test:e2e:all": "playwright test",
+    "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs",
     "test:corpus-mutations": "node scripts/check-corpus-mutations.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
+    "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "playwright": "^1.62.1",
     "typescript": "~7.0.2",
     "vite": "^8.4.1",

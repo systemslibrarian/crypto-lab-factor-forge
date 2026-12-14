@@ -12,6 +12,8 @@ import { setCanceller, setN, state, subscribe } from './ui/state';
 import { buildLabel } from './ui/build';
 import { VECTORS } from './factor/vectors';
 import { mountCorpusPanel } from './ui/corpus';
+import { mountFactorForgeChallenge } from './student-challenge';
+import { readingSectionMarkup } from './reading';
 
 const runner = new Runner();
 
@@ -34,6 +36,12 @@ const MOUNTERS: Record<string, (root: HTMLElement) => () => void> = {
   ladder: (root) => mountLadderPanel(root),
   shor: (root) => mountShorPanel(root),
   corpus: (root) => mountCorpusPanel(root, runner),
+  challenge: (root) => {
+    const challenge = root.querySelector<HTMLElement>('#challenge');
+    if (!challenge) throw new Error('Challenge mount point is missing.');
+    mountFactorForgeChallenge(challenge);
+    return () => undefined;
+  },
 };
 
 function activate(panel: string): void {
@@ -58,7 +66,15 @@ function activate(panel: string): void {
 function wireTabs(): void {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab-btn')];
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => activate(tab.dataset.panel!));
+    tab.addEventListener('click', () => {
+      const panel = tab.dataset.panel!;
+      if (panel === 'challenge') {
+        if (location.hash !== '#challenge') history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+      } else if (['#challenge', '#student-adversary', '#attack-challenge'].includes(location.hash)) {
+        history.replaceState(null, '', `${location.pathname}${location.search}`);
+      }
+      activate(panel);
+    });
     tab.addEventListener('keydown', (e) => {
       const key = e.key;
       if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
@@ -101,7 +117,25 @@ state.traceFocus = null;
 state.retired = null;
 
 wireTabs();
-activate(restored.tab ?? 'race');
+
+function challengePanelFromHash(): string | null {
+  if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    return 'challenge';
+  }
+  if (location.hash === '#challenge' || location.hash.startsWith('#share=')) return 'challenge';
+  return null;
+}
+
+activate(challengePanelFromHash() ?? restored.tab ?? 'race');
+window.addEventListener('hashchange', () => {
+  const panel = challengePanelFromHash();
+  if (panel) activate(panel);
+});
+
+const reading = document.getElementById('lecture-reading');
+if (!reading) throw new Error('Further reading mount point is missing.');
+reading.innerHTML = readingSectionMarkup();
 
 if (restored.rejected.length > 0) {
   // Say it rather than silently clamping: a link that means something different

@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "id": "close-primes",
+      "weakness": "close-primes",
+      "n": "59389106727776751881115330539",
+      "p": "243698803295737",
+      "q": "243698803295747",
+      "factor_bytes": 12,
+      "gcd_input": "243698803295737",
+      "gcd_output": "243698803295737"
+    },
+    {
+      "id": "smooth-pminus1",
+      "weakness": "smooth-pminus1",
+      "n": "373314657114012808729",
+      "p": "16969668467",
+      "q": "21998936387",
+      "factor_bytes": 9,
+      "gcd_input": "21998936387",
+      "gcd_output": "21998936387"
+    }
+  ]
+}

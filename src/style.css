@@ -612,3 +612,62 @@ details[open] summary { margin-bottom: 0.4rem; }
 .corpus-time-naive { background: repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px); }
 .corpus-timing { margin: 1rem 0; }
 @media(max-width:640px) { .corpus-trees, .corpus-controls { grid-template-columns: minmax(0,1fr); } }
+
+/* Shared rollout additions: the entry follows the unchanged hero, the
+   workspace is the final tab, and reading remains visible outside <main>. */
+.challenge-callout {
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background-color: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+.challenge-callout a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--accent-text);
+  font-weight: 800;
+  text-decoration: none;
+}
+.challenge-callout a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.challenge-shell { scroll-margin-top: 6rem; }
+#challenge.student-workspace {
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent-text);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-2);
+  --student-border: var(--control-border);
+  --student-text: var(--text);
+  --student-muted: var(--text-dim);
+}
+#challenge .student-card-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.reading-section {
+  margin: 2rem 0;
+  padding: 1.35rem clamp(1rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface);
+}
+.reading-section h2 {
+  display: inline-block;
+  margin: 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid var(--accent);
+}
+.reading-section > p,
+.reading-why { color: var(--text-dim); }
+.reading-section a,
+.reading-refs {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.reading-list { padding-left: 1.25rem; }
+.reading-list li { margin: 1rem 0; overflow-wrap: anywhere; }

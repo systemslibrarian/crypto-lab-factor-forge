@@ -1,0 +1,77 @@
+{
+  "recordedAt": "2026-12-14T08:54:50.791Z",
+  "baselinePassed": true,
+  "baselineArtifactSha256": "b99dd23962ce7104e2f0ea9efbd69a565fd0146c2cb5eb029ccf60cce65942fa",
+  "sourceSha256": "6b94ef6e2b2dc1c48a4af79fc7563dcacc636747ae72f1ae6bd5cf867c6b3e8e",
+  "mutations": [
+    {
+      "name": "ascending-order condition omitted",
+      "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
+      "mutantArtifactSha256": "7947f397422b7beb3df1a3da9efd85f23caa71a7c06f48b3e872f676dcaa57c7",
+      "killed": true
+    },
+    {
+      "name": "multiply-back condition omitted",
+      "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
+      "mutantArtifactSha256": "1f34e23ec0d0f08425cbe3666ff694eb03ba1fbe8cdbfb5a64fd86abe4bf6524",
+      "killed": true
+    },
+    {
+      "name": "left primality condition omitted",
+      "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
+      "mutantArtifactSha256": "3ff40a725035fe197a8f20ba0d8a9ab000d7d96f5d8f6d9503351e9d2acf67e7",
+      "killed": true
+    },
+    {
+      "name": "right primality condition omitted",
+      "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
+      "mutantArtifactSha256": "966e16f4e1ec6213e40f51e6d09082180bfee9e34da0724008a1d53b2456ed11",
+      "killed": true
+    },
+    {
+      "name": "wrong product accepted",
+      "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
+      "mutantArtifactSha256": "1bd8902284fed97ebcaec6f6dee66438e3076cdafd85fe70ba6d3a9004a0c57a",
+      "killed": true
+    },
+    {
+      "name": "short first factor accepted",
+      "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
+      "mutantArtifactSha256": "90518e152baa2231e29c82b97b54780c958244b58d0c41f3a1fbfd0545a5d2b1",
+      "killed": true
+    },
+    {
+      "name": "three-value result accepted",
+      "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
+      "mutantArtifactSha256": "69519f782a417f5895f440f06e3bc930d86cedd43008d65f861669fa2d2f7e20",
+      "killed": true
+    },
+    {
+      "name": "target-method proof omitted",
+      "owner": "refuses an invalid or unproved platform sample before exposing an oracle",
+      "mutantArtifactSha256": "616e4a15316b3af4f7460b53d97e4c41a18f75b4514f1d21a6f785f9a7f609db",
+      "killed": true
+    },
+    {
+      "name": "resistance proof omitted",
+      "owner": "refuses an invalid or unproved platform sample before exposing an oracle",
+      "mutantArtifactSha256": "1c513f1d48b929706bf6ea5f63901d1d8cb12566d06eaa3a718cf5d3b7655e4c",
+      "killed": true
+    },
+    {
+      "name": "fifth gcd call allowed",
+      "owner": "pins the public method bounds and shared fixture widths",
+      "mutantArtifactSha256": "9d195da04bd5d1656b4fa9254cbbb2fa29695a2cb5631133528b19d5887e6dcb",
+      "killed": true
+    },
+    {
+      "name": "leading-zero gcd input accepted",
+      "owner": "enforces canonical decimal gcd input and both call budgets",
+      "mutantArtifactSha256": "8dfa4b2ed5a54908673e7f95e9e8a3cc3f0ede16500641b2f30c94376cd884e4",
+      "killed": true
+    }
+  ],
+  "restored": true,
+  "restoredArtifactSha256": "b99dd23962ce7104e2f0ea9efbd69a565fd0146c2cb5eb029ccf60cce65942fa",
+  "allKilled": true
+}
