@@ -13,7 +13,6 @@ import { buildLabel } from './ui/build';
 import { VECTORS } from './factor/vectors';
 import { mountCorpusPanel } from './ui/corpus';
 import { mountFactorForgeChallenge } from './student-challenge';
-import { readingSectionMarkup } from './reading';
 
 const runner = new Runner();
 
@@ -132,10 +131,6 @@ window.addEventListener('hashchange', () => {
   const panel = challengePanelFromHash();
   if (panel) activate(panel);
 });
-
-const reading = document.getElementById('lecture-reading');
-if (!reading) throw new Error('Further reading mount point is missing.');
-reading.innerHTML = readingSectionMarkup();
 
 if (restored.rejected.length > 0) {
   // Say it rather than silently clamping: a link that means something different

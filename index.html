@@ -227,17 +227,40 @@
         </section>
       </main>
 
-      <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title"></section>
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Factor N, Trace, The Ladder.</strong> Carl Pomerance, “The Quadratic Sieve Factoring Algorithm,” Lecture Notes in Computer Science, 1985, pp. 169–182. <a href="https://doi.org/10.1007/3-540-39757-4_17" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-39757-4_17</a>. Factor N: The factor-base, smooth-relation and linear-dependency steps are the mechanism implemented by the quadratic-sieve lane. Trace: Follow the congruent-squares construction through relation collection and dependency solving. The Ladder: The quadratic-sieve analysis supplies the general-purpose method shown above ECM on the ladder.</li>
+      <li><strong>Factor N, Trace, The Ladder.</strong> H. W. Lenstra, “Factoring Integers with Elliptic Curves,” The Annals of Mathematics, vol. 126, no. 3, 1987, p. 649. <a href="https://doi.org/10.2307/1971363" target="_blank" rel="noopener noreferrer">doi:10.2307/1971363</a>. Factor N: The analysis separates the size of the least prime factor from the modular-arithmetic cost of each elliptic-curve attempt. Trace: Compare the curve-order smoothness condition with the trace’s measured curve attempts. The Ladder: The original analysis explains why ECM occupies a different size regime from general-purpose factoring.</li>
+      <li><strong>Factor N, Trace.</strong> John M. Pollard, “A Monte Carlo method for factorization,” BIT Numerical Mathematics, vol. 15, no. 3, 1975, pp. 331–334. <a href="https://doi.org/10.1007/BF01933667" target="_blank" rel="noopener noreferrer">doi:10.1007/BF01933667</a>. Factor N: The original Monte Carlo (rho) method of factoring. The rho row runs Brent’s variant of it: a walk whose values collide modulo the unknown prime p long before they collide modulo N, so its step count tracks the square root of p, not of N. Trace: The x_i sequence and the gcd that finally exposes p are that walk, step by step.</li>
+      <li><strong>Weak N Forge, Challenge.</strong> Hanno Böck, “Fermat’s factorization method works on RSA keys, sometimes,” IACR Cryptology ePrint Archive, Report 2023/026, 2023. <a href="https://eprint.iacr.org/2023/026" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Weak N Forge: The deployed-key study shows why primes generated too near one another can make Fermat search practical. Challenge: The close-prime branch measures the same nearby-factor condition while keeping the conclusion scoped to generated teaching moduli.</li>
+      <li><strong>Weak N Forge, Challenge.</strong> John M. Pollard, “Theorems on factorization and primality testing,” Mathematical Proceedings of the Cambridge Philosophical Society, vol. 76, no. 3, 1974, pp. 521–528. <a href="https://doi.org/10.1017/S0305004100049252" target="_blank" rel="noopener noreferrer">doi:10.1017/S0305004100049252</a>. Weak N Forge: Pollard’s estimates of the work needed to factor an integer or test it for primality, and the paper that describes the p−1 method: it finds a prime p of N when p − 1 has only small prime factors, the condition the forge’s smooth p−1 target builds in. Challenge: The p−1 branch builds the declared smooth exponent and takes one gcd, which is this method.</li>
+      <li><strong>Weak N Forge, Shor &amp; RSA Rules.</strong> H. C. Williams, “A p + 1 Method of Factoring,” Mathematics of Computation, vol. 39, no. 159, 1982, pp. 225–234. <a href="https://doi.org/10.1090/S0025-5718-1982-0658227-7" target="_blank" rel="noopener noreferrer">doi:10.1090/S0025-5718-1982-0658227-7</a>. Weak N Forge: The p+1 method finds a prime p of N when p + 1 has only small prime factors, the counterpart of Pollard’s p−1 method; the forge’s smooth p+1 target builds such an N, one on which p−1 fails. Shor &amp; RSA Rules: Why the rules ask for a large prime factor of p + 1 as well: a safe prime fixes p − 1 and leaves p + 1 open to this method.</li>
+      <li><strong>Shor &amp; RSA Rules.</strong> P.W. Shor, “Algorithms for quantum computation: discrete logarithms and factoring,” Proceedings 35th Annual Symposium on Foundations of Computer Science, 1994, pp. 124–134. <a href="https://doi.org/10.1109/SFCS.1994.365700" target="_blank" rel="noopener noreferrer">doi:10.1109/SFCS.1994.365700</a>. Shor &amp; RSA Rules: The factoring reduction is randomized order finding, including explicit failure cases that require another draw.</li>
+      <li><strong>Shared Primes.</strong> Nadia Heninger, Zakir Durumeric, Eric Wustrow and J. Alex Halderman, “Mining Your Ps and Qs: Detection of Widespread Weak Keys in Network Devices,” 21st USENIX Security Symposium, 2012, pp. 205–220. <a href="https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Shared Primes: The product/remainder-tree batch-GCD method and its separate duplicate-key handling ground the shared-prime exhibit.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-shor/">Shor</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-rsa-educational/">Educational RSA</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-rsa-forge/">RSA Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-time-lock-puzzle/">Time-Lock Puzzle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-vdf/">VDF</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
       <footer class="scripture-footer">
-        <p class="footer-links">
-          Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-shor/" target="_blank" rel="noopener noreferrer">crypto-lab-shor</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-rsa-educational/" target="_blank" rel="noopener noreferrer">crypto-lab-rsa-educational</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-rsa-forge/" target="_blank" rel="noopener noreferrer">crypto-lab-rsa-forge</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-time-lock-puzzle/" target="_blank" rel="noopener noreferrer">crypto-lab-time-lock-puzzle</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-vdf/" target="_blank" rel="noopener noreferrer">crypto-lab-vdf</a>
-        </p>
         <p class="build-stamp"><span id="build-stamp"></span></p>
         <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>

@@ -382,30 +382,26 @@ to catch a minority of real accessibility barriers, so a green gate is evidence,
 Known and unfixed: the first control sits about 1.1 screens down on a 390 x 844 phone, and the
 RSA-rules table scrolls horizontally inside its own region at 320 px.
 
-## Primary Sources
+## Further reading
 
-- **Factor N, Trace, The Ladder.** Carl Pomerance, “The Quadratic Sieve Factoring Algorithm,”
-  *Lecture Notes in Computer Science*, 1985, pp. 169–182.
-  [doi:10.1007/3-540-39757-4_17](https://doi.org/10.1007/3-540-39757-4_17). Catalog CL17214.
-- **Factor N, Trace, The Ladder.** H. W. Lenstra, “Factoring Integers with Elliptic Curves,”
-  *The Annals of Mathematics*, vol. 126, no. 3, 1987, p. 649.
-  [doi:10.2307/1971363](https://doi.org/10.2307/1971363). Catalog CL18626.
-- **Shared Primes.** Nadia Heninger, Zakir Durumeric, Eric Wustrow and J. Alex Halderman,
-  “Mining Your Ps and Qs: Detection of Widespread Weak Keys in Network Devices,” 21st USENIX
-  Security Symposium, 2012, pp. 205–220.
-  [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger).
-  Catalog CL21358.
-- **Weak N Forge, Challenge.** Hanno Böck, “Fermat’s factorization method works on RSA keys,
-  sometimes,” IACR Cryptology ePrint Archive, Report 2023/026, 2023.
-  [Official source (no DOI)](https://eprint.iacr.org/2023/026). Catalog EP2023-0026.
-- **Shor & the RSA Rules.** P.W. Shor, “Algorithms for quantum computation: discrete logarithms
-  and factoring,” *Proceedings 35th Annual Symposium on Foundations of Computer Science*, 1994,
-  pp. 124–134. [doi:10.1109/SFCS.1994.365700](https://doi.org/10.1109/SFCS.1994.365700).
-  Catalog CL18223.
+<!-- BEGIN GENERATED FURTHER READING -->
 
-The DOI metadata above was checked against Crossref on 2026-12-13. The two no-DOI entries use their
-stable official publisher/archive pages. All five sources were read during the accuracy pass; no
-claim discrepancy required a code or prose change.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Factor N, Trace, The Ladder.** Carl Pomerance, “The Quadratic Sieve Factoring Algorithm,” Lecture Notes in Computer Science, 1985, pp. 169–182. [doi:10.1007/3-540-39757-4_17](https://doi.org/10.1007/3-540-39757-4_17). Factor N: The factor-base, smooth-relation and linear-dependency steps are the mechanism implemented by the quadratic-sieve lane. Trace: Follow the congruent-squares construction through relation collection and dependency solving. The Ladder: The quadratic-sieve analysis supplies the general-purpose method shown above ECM on the ladder.
+- **Factor N, Trace, The Ladder.** H. W. Lenstra, “Factoring Integers with Elliptic Curves,” The Annals of Mathematics, vol. 126, no. 3, 1987, p. 649. [doi:10.2307/1971363](https://doi.org/10.2307/1971363). Factor N: The analysis separates the size of the least prime factor from the modular-arithmetic cost of each elliptic-curve attempt. Trace: Compare the curve-order smoothness condition with the trace’s measured curve attempts. The Ladder: The original analysis explains why ECM occupies a different size regime from general-purpose factoring.
+- **Factor N, Trace.** John M. Pollard, “A Monte Carlo method for factorization,” BIT Numerical Mathematics, vol. 15, no. 3, 1975, pp. 331–334. [doi:10.1007/BF01933667](https://doi.org/10.1007/BF01933667). Factor N: The original Monte Carlo (rho) method of factoring. The rho row runs Brent’s variant of it: a walk whose values collide modulo the unknown prime p long before they collide modulo N, so its step count tracks the square root of p, not of N. Trace: The x_i sequence and the gcd that finally exposes p are that walk, step by step.
+- **Weak N Forge, Challenge.** Hanno Böck, “Fermat’s factorization method works on RSA keys, sometimes,” IACR Cryptology ePrint Archive, Report 2023/026, 2023. [Official source (no DOI)](https://eprint.iacr.org/2023/026). Weak N Forge: The deployed-key study shows why primes generated too near one another can make Fermat search practical. Challenge: The close-prime branch measures the same nearby-factor condition while keeping the conclusion scoped to generated teaching moduli.
+- **Weak N Forge, Challenge.** John M. Pollard, “Theorems on factorization and primality testing,” Mathematical Proceedings of the Cambridge Philosophical Society, vol. 76, no. 3, 1974, pp. 521–528. [doi:10.1017/S0305004100049252](https://doi.org/10.1017/S0305004100049252). Weak N Forge: Pollard’s estimates of the work needed to factor an integer or test it for primality, and the paper that describes the p−1 method: it finds a prime p of N when p − 1 has only small prime factors, the condition the forge’s smooth p−1 target builds in. Challenge: The p−1 branch builds the declared smooth exponent and takes one gcd, which is this method.
+- **Weak N Forge, Shor & RSA Rules.** H. C. Williams, “A p + 1 Method of Factoring,” Mathematics of Computation, vol. 39, no. 159, 1982, pp. 225–234. [doi:10.1090/S0025-5718-1982-0658227-7](https://doi.org/10.1090/S0025-5718-1982-0658227-7). Weak N Forge: The p+1 method finds a prime p of N when p + 1 has only small prime factors, the counterpart of Pollard’s p−1 method; the forge’s smooth p+1 target builds such an N, one on which p−1 fails. Shor & RSA Rules: Why the rules ask for a large prime factor of p + 1 as well: a safe prime fixes p − 1 and leaves p + 1 open to this method.
+- **Shor & RSA Rules.** P.W. Shor, “Algorithms for quantum computation: discrete logarithms and factoring,” Proceedings 35th Annual Symposium on Foundations of Computer Science, 1994, pp. 124–134. [doi:10.1109/SFCS.1994.365700](https://doi.org/10.1109/SFCS.1994.365700). Shor & RSA Rules: The factoring reduction is randomized order finding, including explicit failure cases that require another draw.
+- **Shared Primes.** Nadia Heninger, Zakir Durumeric, Eric Wustrow and J. Alex Halderman, “Mining Your Ps and Qs: Detection of Widespread Weak Keys in Network Devices,” 21st USENIX Security Symposium, 2012, pp. 205–220. [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger). Shared Primes: The product/remainder-tree batch-GCD method and its separate duplicate-key handling ground the shared-prime exhibit.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json`; `npm run reading:write` writes it here and on the page, and
+`npm run reading:check` (run by `npm run build`) fails when either copy is stale. Each DOI was checked
+against OpenAlex; `docs/doi-verification.json` holds one record per DOI.
 
 ## References
 
@@ -433,17 +429,15 @@ claim discrepancy required a code or prose change.
 
 ## Related Demos
 
-- [crypto-lab-shor](https://systemslibrarian.github.io/crypto-lab-shor/) — the period-finding half
-  of this story, and the row on the ladder that no rule here defends against.
-- [crypto-lab-rsa-educational](https://systemslibrarian.github.io/crypto-lab-rsa-educational/) —
-  builds the keys these rules are about, and breaks a deliberately tiny one with trial division and
-  rho.
-- [crypto-lab-rsa-forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/) — attacks the
-  padding and the protocol rather than the modulus.
-- [crypto-lab-time-lock-puzzle](https://systemslibrarian.github.io/crypto-lab-time-lock-puzzle/) —
-  what an RSA modulus is worth when you *want* the work to be hard.
-- [crypto-lab-vdf](https://systemslibrarian.github.io/crypto-lab-vdf/) — sequential work in a group
-  of unknown order, which is the same modulus seen from the other side.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Shor](https://systemslibrarian.github.io/crypto-lab-shor/)
+- [Educational RSA](https://systemslibrarian.github.io/crypto-lab-rsa-educational/)
+- [RSA Forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/)
+- [Time-Lock Puzzle](https://systemslibrarian.github.io/crypto-lab-time-lock-puzzle/)
+- [VDF](https://systemslibrarian.github.io/crypto-lab-vdf/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

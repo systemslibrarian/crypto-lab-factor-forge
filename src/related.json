@@ -1,0 +1,7 @@
+[
+  { "id": "shor", "title": "Shor" },
+  { "id": "rsa-educational", "title": "Educational RSA" },
+  { "id": "rsa-forge", "title": "RSA Forge" },
+  { "id": "time-lock-puzzle", "title": "Time-Lock Puzzle" },
+  { "id": "vdf", "title": "VDF" }
+]

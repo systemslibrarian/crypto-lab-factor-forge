@@ -2,6 +2,7 @@ import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
   type StudentExercise,
+  type StudentExerciseCard,
   type StudentWorkspace,
 } from 'crypto-lab-hidden-bit/experiments';
 
@@ -13,7 +14,32 @@ import {
   CHALLENGE_SMOOTH_BOUND,
   createFactorRecoveryChallenge,
 } from './challenge/factor-recovery';
-import { withReading } from './reading';
+import readingJson from './reading.json?raw';
+
+interface ReadingRecord {
+  readonly citation: string;
+  readonly officialSource?: string;
+  readonly catalogId?: string;
+  readonly note: string;
+}
+
+/**
+ * The card cites the deployed-key Fermat study, as it did when the list lived in
+ * src/reading.ts: the citation and the Challenge part of the note come from
+ * src/reading.json, the one place the Further reading list is kept.
+ */
+function withFermatReading(card: StudentExerciseCard): StudentExerciseCard {
+  const records = JSON.parse(readingJson) as ReadingRecord[];
+  const study = records.find((record) => record.catalogId === 'EP2023-0026');
+  const marker = 'Challenge: ';
+  const at = study?.note.indexOf(marker) ?? -1;
+  if (!study?.officialSource || at < 0) throw new Error('src/reading.json is missing the Challenge note for EP2023-0026.');
+  return {
+    ...card,
+    notes: [...(card.notes ?? []), `Read: ${study.citation} ${study.note.slice(at + marker.length)}`],
+    links: [...(card.links ?? []), { href: study.officialSource, label: 'Böck (2023), official source (no DOI)' }],
+  };
+}
 
 export const PYTHON_STARTER = starter;
 export const PYTHON_WEAK_FACTOR = solution;
@@ -32,7 +58,7 @@ const exercise: StudentExercise<readonly [Uint8Array, Uint8Array]> = {
     explanation:
       'Recovery success is the fraction of fresh proved weak moduli for which two ascending probable primes multiply exactly to N. The reference method is exact under either generated setup; a blind factor pair has no useful chance at these widths.',
   },
-  card: withReading('challenge', {
+  card: withFermatReading({
     construction:
       `Fresh ${CHALLENGE_BITS}-bit teaching semiprimes generated with either nearby primes or one ${CHALLENGE_SMOOTH_BOUND}-smooth p−1.`,
     game:

@@ -1,0 +1,69 @@
+[
+  {
+    "label": "Factor N, Trace, The Ladder",
+    "citation": "Carl Pomerance, “The Quadratic Sieve Factoring Algorithm,” Lecture Notes in Computer Science, 1985, pp. 169–182.",
+    "doi": "10.1007/3-540-39757-4_17",
+    "catalogId": "CL17214",
+    "checkedUtc": "2026-12-13",
+    "note": "Factor N: The factor-base, smooth-relation and linear-dependency steps are the mechanism implemented by the quadratic-sieve lane. Trace: Follow the congruent-squares construction through relation collection and dependency solving. The Ladder: The quadratic-sieve analysis supplies the general-purpose method shown above ECM on the ladder."
+  },
+  {
+    "label": "Factor N, Trace, The Ladder",
+    "citation": "H. W. Lenstra, “Factoring Integers with Elliptic Curves,” The Annals of Mathematics, vol. 126, no. 3, 1987, p. 649.",
+    "doi": "10.2307/1971363",
+    "catalogId": "CL18626",
+    "checkedUtc": "2026-12-13",
+    "note": "Factor N: The analysis separates the size of the least prime factor from the modular-arithmetic cost of each elliptic-curve attempt. Trace: Compare the curve-order smoothness condition with the trace’s measured curve attempts. The Ladder: The original analysis explains why ECM occupies a different size regime from general-purpose factoring."
+  },
+  {
+    "label": "Factor N, Trace",
+    "citation": "John M. Pollard, “A Monte Carlo method for factorization,” BIT Numerical Mathematics, vol. 15, no. 3, 1975, pp. 331–334.",
+    "doi": "10.1007/BF01933667",
+    "checkedUtc": "2026-12-23",
+    "note": "Factor N: The original Monte Carlo (rho) method of factoring. The rho row runs Brent’s variant of it: a walk whose values collide modulo the unknown prime p long before they collide modulo N, so its step count tracks the square root of p, not of N. Trace: The x_i sequence and the gcd that finally exposes p are that walk, step by step."
+  },
+  {
+    "label": "Weak N Forge, Challenge",
+    "citation": "Hanno Böck, “Fermat’s factorization method works on RSA keys, sometimes,” IACR Cryptology ePrint Archive, Report 2023/026, 2023.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2023/026",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "An IACR ePrint report; the archive page is the stable official source and no DOI is assigned.",
+    "catalogId": "EP2023-0026",
+    "checkedUtc": "2026-12-13",
+    "note": "Weak N Forge: The deployed-key study shows why primes generated too near one another can make Fermat search practical. Challenge: The close-prime branch measures the same nearby-factor condition while keeping the conclusion scoped to generated teaching moduli."
+  },
+  {
+    "label": "Weak N Forge, Challenge",
+    "citation": "John M. Pollard, “Theorems on factorization and primality testing,” Mathematical Proceedings of the Cambridge Philosophical Society, vol. 76, no. 3, 1974, pp. 521–528.",
+    "doi": "10.1017/S0305004100049252",
+    "checkedUtc": "2026-12-23",
+    "note": "Weak N Forge: Pollard’s estimates of the work needed to factor an integer or test it for primality, and the paper that describes the p−1 method: it finds a prime p of N when p − 1 has only small prime factors, the condition the forge’s smooth p−1 target builds in. Challenge: The p−1 branch builds the declared smooth exponent and takes one gcd, which is this method."
+  },
+  {
+    "label": "Weak N Forge, Shor & RSA Rules",
+    "citation": "H. C. Williams, “A p + 1 Method of Factoring,” Mathematics of Computation, vol. 39, no. 159, 1982, pp. 225–234.",
+    "doi": "10.1090/S0025-5718-1982-0658227-7",
+    "checkedUtc": "2026-12-23",
+    "note": "Weak N Forge: The p+1 method finds a prime p of N when p + 1 has only small prime factors, the counterpart of Pollard’s p−1 method; the forge’s smooth p+1 target builds such an N, one on which p−1 fails. Shor & RSA Rules: Why the rules ask for a large prime factor of p + 1 as well: a safe prime fixes p − 1 and leaves p + 1 open to this method."
+  },
+  {
+    "label": "Shor & RSA Rules",
+    "citation": "P.W. Shor, “Algorithms for quantum computation: discrete logarithms and factoring,” Proceedings 35th Annual Symposium on Foundations of Computer Science, 1994, pp. 124–134.",
+    "doi": "10.1109/SFCS.1994.365700",
+    "catalogId": "CL18223",
+    "checkedUtc": "2026-12-13",
+    "note": "Shor & RSA Rules: The factoring reduction is randomized order finding, including explicit failure cases that require another draw."
+  },
+  {
+    "label": "Shared Primes",
+    "citation": "Nadia Heninger, Zakir Durumeric, Eric Wustrow and J. Alex Halderman, “Mining Your Ps and Qs: Detection of Widespread Weak Keys in Network Devices,” 21st USENIX Security Symposium, 2012, pp. 205–220.",
+    "doi": null,
+    "officialSource": "https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "USENIX Security papers are published without DOIs; the conference presentation page is the official source.",
+    "catalogId": "CL21358",
+    "checkedUtc": "2026-12-13",
+    "note": "Shared Primes: The product/remainder-tree batch-GCD method and its separate duplicate-key handling ground the shared-prime exhibit."
+  }
+]

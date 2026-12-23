@@ -1,0 +1,92 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: the DOI resolves in OpenAlex, and its title and first author match the Master Catalog row where the paper is in the catalog (year differences are explained per record), or the README reference list where it is not. The three papers added on 2026-12-23 (Pollard 1975, Pollard 1974, Williams 1982) were also read against their OpenAlex abstracts where OpenAlex has one. The two entries without a DOI (Heninger et al. 2012, Böck 2023) link their official pages. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.1007/3-540-39757-4_17",
+      "title": "The Quadratic Sieve Factoring Algorithm",
+      "authors": [
+        "Carl B. Pomerance"
+      ],
+      "year": 2007,
+      "venue": "Springer eBooks",
+      "pages": "169-182",
+      "catalogId": "CL17214",
+      "catalogNote": "OpenAlex gives 2007 for this DOI (its record is the Springer eBooks entry for the EUROCRYPT 84 proceedings); the catalog row and the citation give 1985.",
+      "citation": "Carl Pomerance, “The Quadratic Sieve Factoring Algorithm,” Lecture Notes in Computer Science, 1985, pp. 169–182.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-39757-4_17"
+    },
+    {
+      "doi": "10.2307/1971363",
+      "title": "Factoring Integers with Elliptic Curves",
+      "authors": [
+        "Hendrik W. Lenstra Jr."
+      ],
+      "year": 1987,
+      "venue": "Annals of Mathematics",
+      "pages": "649",
+      "catalogId": "CL18626",
+      "citation": "H. W. Lenstra, “Factoring Integers with Elliptic Curves,” The Annals of Mathematics, vol. 126, no. 3, 1987, p. 649.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.2307/1971363"
+    },
+    {
+      "doi": "10.1007/BF01933667",
+      "title": "A monte carlo method for factorization",
+      "authors": [
+        "John M. Pollard"
+      ],
+      "year": 1975,
+      "venue": "BIT Numerical Mathematics",
+      "pages": "331-334",
+      "catalogNote": "Not in the Master Catalog. Title, year, first author, venue and pages match the README reference list and OpenAlex. OpenAlex has no abstract for it.",
+      "citation": "John M. Pollard, “A Monte Carlo method for factorization,” BIT Numerical Mathematics, vol. 15, no. 3, 1975, pp. 331–334.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/BF01933667"
+    },
+    {
+      "doi": "10.1017/S0305004100049252",
+      "title": "Theorems on factorization and primality testing",
+      "authors": [
+        "John M. Pollard"
+      ],
+      "year": 1974,
+      "venue": "Mathematical Proceedings of the Cambridge Philosophical Society",
+      "pages": "521-528",
+      "catalogNote": "Not in the Master Catalog. Title, year, first author, venue and pages match the README reference list and OpenAlex. The OpenAlex abstract is the paper's introduction (operation-count estimates for factoring and primality testing); the OpenAlex abstracts of Williams 1982 (10.1090/S0025-5718-1982-0658227-7) and Lenstra 1987 (10.2307/1971363) both attribute the p-1 method to this paper.",
+      "citation": "John M. Pollard, “Theorems on factorization and primality testing,” Mathematical Proceedings of the Cambridge Philosophical Society, vol. 76, no. 3, 1974, pp. 521–528.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1017/S0305004100049252"
+    },
+    {
+      "doi": "10.1090/S0025-5718-1982-0658227-7",
+      "title": "A p + 1 Method of Factoring",
+      "authors": [
+        "H. C. Williams"
+      ],
+      "year": 1982,
+      "venue": "Mathematics of Computation",
+      "pages": "225-234",
+      "catalogNote": "Not in the Master Catalog. Title, year, first author, venue and pages match the README reference list and OpenAlex; the OpenAlex abstract describes the p+1 method as the analogue of Pollard's p-1 method.",
+      "citation": "H. C. Williams, “A p + 1 Method of Factoring,” Mathematics of Computation, vol. 39, no. 159, 1982, pp. 225–234.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1090/S0025-5718-1982-0658227-7"
+    },
+    {
+      "doi": "10.1109/SFCS.1994.365700",
+      "title": "Algorithms for quantum computation: discrete logarithms and factoring",
+      "authors": [
+        "Peter W. Shor"
+      ],
+      "year": 2002,
+      "venue": "Annual Symposium on Foundations of Computer Science",
+      "pages": "124-134",
+      "catalogId": "CL18223",
+      "catalogNote": "OpenAlex gives 2002 for this DOI; the catalog row and the citation give 1994, the year of the 35th FOCS.",
+      "citation": "P.W. Shor, “Algorithms for quantum computation: discrete logarithms and factoring,” Proceedings 35th Annual Symposium on Foundations of Computer Science, 1994, pp. 124–134.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/SFCS.1994.365700"
+    }
+  ]
+}
