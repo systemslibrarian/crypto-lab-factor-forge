@@ -62,10 +62,22 @@ function activate(panel: string): void {
   }
 }
 
+/**
+ * A click on a cell of the exhibit strip brings the top of the panel it opened to
+ * just under the sticky top bar. Keyboard activation (Enter or Space, a click with
+ * `detail` 0) and the arrow keys do not scroll, so the focused tab stays in view.
+ */
+function showPanelTop(panel: string): void {
+  const root = document.getElementById(`panel-${panel}`);
+  if (!root) return;
+  const bar = document.querySelector<HTMLElement>('.cl-topbar')?.offsetHeight ?? 0;
+  window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - bar - 12) });
+}
+
 function wireTabs(): void {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab-btn')];
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => {
+    tab.addEventListener('click', (e) => {
       const panel = tab.dataset.panel!;
       if (panel === 'challenge') {
         if (location.hash !== '#challenge') history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
@@ -73,6 +85,7 @@ function wireTabs(): void {
         history.replaceState(null, '', `${location.pathname}${location.search}`);
       }
       activate(panel);
+      if (e.detail > 0) showPanelTop(panel);
     });
     tab.addEventListener('keydown', (e) => {
       const key = e.key;
