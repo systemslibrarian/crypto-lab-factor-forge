@@ -82,7 +82,7 @@ test.describe('Python weak-modulus factor-recovery Challenge', () => {
     await expect(page.locator('#student-code')).toHaveValue(STARTER);
     expect(await runBatch(page, STARTER, 10)).toBe(0);
     const printed = page.getByRole('region', { name: 'Printed text of the last game' });
-    await expect(printed).toContainText(/n = \d{14,17} weakness: (close-primes|smooth-pminus1)/);
+    await expect(printed).toContainText(/n = \d{154,155} weakness: (close-primes|smooth-pminus1)/);
     await expect(page.locator('#student-trial')).toContainText(WORDS.details.order!);
     await expect(page.locator('#student-trace')).toContainText('smooth_bound: 10000');
     const reference = page.locator('#student-python-reference');

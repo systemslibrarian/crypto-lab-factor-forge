@@ -20,13 +20,13 @@ Run these commands in this folder. Write your program in a new file, for example
 N is the product of two primes, p and q, and one mistake was made when they were
 chosen. Every game has new primes and one of two weaknesses, chosen at random:
 
-- `close-primes`: p has 24 bits, and q is the next prime after p;
-- `smooth-pminus1`: every prime factor of p − 1 is at most 500. The other prime q is
-  a safe 24-bit prime: (q − 1) / 2 is prime too.
+- `close-primes`: q is the next prime after p;
+- `smooth-pminus1`: every prime factor of p − 1 is at most 500, and q is a random prime.
 
-N has 47 to 56 bits. That is very small, because this is a classroom game. Before a
-game starts, the kit checks that the method for this weakness works and that the
-method for the other weakness does not.
+Each prime has 256 bits, so N has about 512 bits (155 digits). Before a game starts, the
+kit checks that the method for this weakness works and that the method for the other
+weakness does not. Use Python's `math.isqrt` for square roots: `math.sqrt` is not exact
+for numbers of this size.
 
 - Write `def recover(oracle) -> tuple[bytes, bytes]:`.
 - `oracle.info()` returns a dict: `n` (N as decimal text), `weakness`,
@@ -43,9 +43,8 @@ You win when both numbers are prime, the smaller one comes first, and their prod
 is N. The game checks your numbers with N alone; it does not compare them with
 stored primes. The worked attack is expected to win every game.
 
-A win shows that you factored N, not how. N is so small that a general method, such
-as Pollard rho or trial division, can also finish in time. Real RSA moduli have 2048
-bits or more, far too large for any general method on today's computers.
+N is too large for a general method, such as Pollard rho or trial division, to finish in
+4 seconds, so your program has to use the weakness.
 
 These end the game and the whole batch as an error, never as a win or a loss, even
 when your program catches the error:

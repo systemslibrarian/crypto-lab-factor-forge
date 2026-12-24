@@ -64,7 +64,7 @@ export const factorExercise: StudentExercise<readonly [Uint8Array, Uint8Array]> 
   },
   card: withFermatReading({
     construction:
-      `N = p × q, with two fresh random primes in every game. With “close-primes”, p has 24 bits and q is the next prime after p. With “smooth-pminus1”, every prime factor of p − 1 is at most 500, and q is a safe 24-bit prime. N has 47 to 56 bits: very small, because this is a classroom game.`,
+      `N = p × q, with two fresh random primes in every game. Each prime has 256 bits, so N has about 512 bits (155 digits). With “close-primes”, q is the next prime after p. With “smooth-pminus1”, every prime factor of p − 1 is at most 500, and q is a random prime.`,
     game:
       'You get N and the name of its weakness, chosen at random. Return the two prime factors.',
     budget:
@@ -76,7 +76,7 @@ export const factorExercise: StudentExercise<readonly [Uint8Array, Uint8Array]> 
   python: {
     starter,
     apiHint:
-      `def recover(oracle) -> tuple[bytes, bytes]. oracle.info() gives n (as text), weakness, factor_bytes, smooth_bound (${CHALLENGE_SMOOTH_BOUND}) and gcd_budget. oracle.gcd(str(x)) gives gcd(x, n) as text.`,
+      `def recover(oracle) -> tuple[bytes, bytes]. oracle.info() gives n (as text), weakness, factor_bytes, smooth_bound (${CHALLENGE_SMOOTH_BOUND}) and gcd_budget. oracle.gcd(str(x)) gives gcd(x, n) as text. For square roots use math.isqrt: math.sqrt is not exact for numbers this large.`,
   },
   worked: {
     source: 'async function attack(_oracle) { return [new Uint8Array(), new Uint8Array()]; }',
@@ -84,7 +84,7 @@ export const factorExercise: StudentExercise<readonly [Uint8Array, Uint8Array]> 
     title: 'One method for each weakness',
     prediction: 'It wins every game: with no oracle.gcd call for close-primes, and one for smooth-pminus1.',
     explanation:
-      `Close primes: N = a² − b² = (a − b)(a + b), where a is the middle between the two primes. When the primes are close, a is just above the square root of N, so the search finds it at its first try. Smooth p − 1: the solution raises 2 to the power M, the product of all prime powers up to ${CHALLENGE_SMOOTH_BOUND.toLocaleString('en-US')}. p − 1 has only small prime factors, so it divides M. Then 2^M is 1 modulo p, and gcd(2^M − 1, N) is p. It is not N, because q − 1 has a large prime factor. Both are mistakes in choosing primes. This does not show that a well-made RSA modulus is easy to factor.`,
+      `Close primes: N = a² − b² = (a − b)(a + b), where a is the middle between the two primes. When the primes are close, a is just above the square root of N, so the search finds it at its first try. Smooth p − 1: the solution raises 2 to the power M, the product of all prime powers up to ${CHALLENGE_SMOOTH_BOUND.toLocaleString('en-US')}. p − 1 has only small prime factors, so it divides M. Then 2^M is 1 modulo p, and gcd(2^M − 1, N) is p. It is not N, because the random q − 1 has a large prime factor. Both are mistakes in choosing primes. This does not show that a well-made RSA modulus is easy to factor.`,
   },
   createGame: () => createFactorRecoveryChallenge(),
 };
@@ -101,7 +101,7 @@ export function mountFactorForgeChallenge(panel: HTMLElement): StudentWorkspace 
     intro:
       'An RSA modulus is safe only when its two primes are chosen well. In every game, someone chose them badly: they are too close together, or p − 1 has only small prime factors. Your program learns N and which mistake was made, and must find both primes.',
     rules:
-      `Before a game starts, the page runs the lab’s own methods: the one that fits the weakness must factor N, and other methods, such as trial division up to 100,000, must fail within their step limits. You win if both numbers you return are prime, the smaller one comes first, and their product is N. A win shows that you factored N, not how: N is so small that a general method such as Pollard rho also finishes in time. If your program breaks a rule (a wrong call, a wrong return type, more than ${CHALLENGE_GCD_BUDGET} gcd calls, an error or more than 4 seconds), the game ends as an error, never as a win.`,
+      `Before a game starts, the page checks N: the lab’s own method for this weakness factors it, and the method for the other weakness does not, within its step limit. You win if both numbers you return are prime, the smaller one comes first, and their product is N. N is too large for a general method such as trial division or Pollard rho to finish in time, so your program has to use the weakness. If your program breaks a rule (a wrong call, a wrong return type, more than ${CHALLENGE_GCD_BUDGET} gcd calls, an error or more than 4 seconds), the game ends as an error, never as a win.`,
     runtimeHint:
       'Every game starts your program again, with a new N. Python runs in a closed part of the page with no access to the game. If a game takes more than 4 seconds, Python is stopped, and the next Run starts it again.',
     traceHint:

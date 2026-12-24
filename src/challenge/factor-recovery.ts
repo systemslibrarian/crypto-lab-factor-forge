@@ -5,17 +5,19 @@ import {
 } from 'crypto-lab-hidden-bit/experiments';
 
 import words from '../../python/fixtures/messages.json';
-import { bitLength, gcd } from '../factor/bigint';
-import { millerRabin } from '../factor/primality';
+import { bitLength, gcd, isqrtCeil, primesBelow, randomInRange } from '../factor/bigint';
+import { isProbablePrime, millerRabin, nextPrime, randomPrime } from '../factor/primality';
+import { REGISTRY } from '../factor/registry';
 import { DEFAULT_PARAMS } from '../factor/types';
-import { generateWeakN } from '../gen/weak';
+import { verifyFactorization } from '../verify/verify';
 
 export type ChallengeWeakness = 'close-primes' | 'smooth-pminus1';
 
 export const CHALLENGE_GCD_BUDGET = 4;
 export const CHALLENGE_PUBLIC_LIMIT = 2;
-/** The size asked for. The close primes have 24 bits each; the prime with the smooth p - 1 may be larger. */
-export const CHALLENGE_BITS = 48;
+/** Two 256-bit primes. A small N would fall to a general method (Pollard rho, say) without the weakness. */
+export const CHALLENGE_BITS = 512;
+const LARGEST_BUILT_IN = 500;
 /** The words the student sees. The Python kit reads the same file. */
 export const CHALLENGE_WORDS = words;
 export const CHALLENGE_SMOOTH_BOUND = DEFAULT_PARAMS.smoothBound;
@@ -37,20 +39,56 @@ function randomWeakness(): ChallengeWeakness {
   return (choice[0] & 1) === 0 ? 'close-primes' : 'smooth-pminus1';
 }
 
+/**
+ * A prime p of exactly `bits` bits where p - 1 divides the product of all prime powers up to the
+ * smooth bound, so the p-1 method always reaches it. The primes in p - 1 are at most LARGEST_BUILT_IN.
+ */
+function reachablePrime(bits: number): bigint {
+  const pool = primesBelow(LARGEST_BUILT_IN + 1);
+  for (;;) {
+    let product = 2n;
+    const powers = new Map<number, number>([[2, 2]]);
+    while (bitLength(product) < bits) {
+      const prime = pool[Number(randomInRange(0n, BigInt(pool.length - 1)))]!;
+      const power = (powers.get(prime) ?? 1) * prime;
+      if (power > CHALLENGE_SMOOTH_BOUND) continue;
+      powers.set(prime, power);
+      product *= BigInt(prime);
+    }
+    if (bitLength(product) === bits && isProbablePrime(product + 1n)) return product + 1n;
+  }
+}
+
+function freshPrimes(weakness: ChallengeWeakness): readonly [bigint, bigint] {
+  const half = CHALLENGE_BITS / 2;
+  if (weakness === 'close-primes') {
+    const p = randomPrime(half);
+    return [p, nextPrime(p + 2n)];
+  }
+  return [reachablePrime(half), randomPrime(half)];
+}
+
+/** The lab's own method finds two verified prime factors of n. */
+function factors(method: 'fermat' | 'pminus1', n: bigint): boolean {
+  const found = REGISTRY[method](n, DEFAULT_PARAMS, { maxMs: 2_000 });
+  return verifyFactorization({ n, p: found.p, q: found.q }).fullyFactored;
+}
+
 const webPlatform: FactorChallengePlatform = {
   sample() {
     const weakness = randomWeakness();
-    const generated = generateWeakN(weakness, {
-      bits: CHALLENGE_BITS,
-      params: DEFAULT_PARAMS,
-      proofMs: 2_000,
-    });
-    return {
-      n: generated.n,
-      weakness,
-      targetProved: generated.proof.targetedSucceeded,
-      resistedProved: generated.proof.resisted.every(({ failed }) => failed),
-    };
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      const [p, q] = freshPrimes(weakness);
+      const n = p * q;
+      const close = weakness === 'close-primes';
+      const targetProved = factors(close ? 'fermat' : 'pminus1', n);
+      // The exact length of Fermat's walk stands in for walking it, as in src/gen/weak.ts.
+      const resistedProved = close
+        ? !factors('pminus1', n)
+        : (p + q) / 2n - isqrtCeil(n) > BigInt(DEFAULT_PARAMS.fermatSteps);
+      if (targetProved && resistedProved) return { n, weakness, targetProved, resistedProved };
+    }
+    throw new Error('The page could not make a modulus with a proved weakness. Run again.');
   },
 };
 

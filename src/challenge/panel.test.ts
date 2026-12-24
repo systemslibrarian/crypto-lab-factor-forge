@@ -21,7 +21,7 @@ describe('Challenge panel text', () => {
     expect(factorExercise.id).toBe(CHALLENGE_WORDS.exercise);
     expect(factorExercise.card?.budget).toContain(`${CHALLENGE_GCD_BUDGET} calls to oracle.gcd`);
     expect(factorExercise.card?.budget).toContain(`at most ${CHALLENGE_PUBLIC_LIMIT} times`);
-    expect(factorExercise.card?.construction).toContain('47 to 56 bits');
+    expect(factorExercise.card?.construction).toContain('about 512 bits');
     expect(factorExercise.card?.predict.trim().endsWith('?')).toBe(true);
     expect(factorExercise.card?.predict).not.toMatch(/Fermat|Pollard/);
     expect(factorExercise.card?.links?.[0]?.href).toBe('https://eprint.iacr.org/2023/026');

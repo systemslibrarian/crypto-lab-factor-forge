@@ -3,7 +3,7 @@
 Every game makes a new RSA-style modulus N = p * q with one mistake built in:
 
 - close-primes: q is the next prime after p;
-- smooth-pminus1: every prime factor of p - 1 is at most 500, and q is a safe prime.
+- smooth-pminus1: every prime factor of p - 1 is at most 500, and q is a random prime.
 
 Your program gets N and the name of the mistake, and must return p and q.
 The sizes, conditions, limits, checks and words are the page's. The words are
@@ -26,13 +26,12 @@ ERRORS = WORDS["errors"]
 DETAILS = WORDS["details"]
 
 WEAKNESSES = ("close-primes", "smooth-pminus1")
-BITS = 48                  # the size asked for; a prime with a smooth p - 1 may come out larger
+BITS = 512                 # two 256-bit primes, so no general method finishes in time
 SMOOTH_BOUND = 10_000      # the bound that info() gives
 GCD_BUDGET = 4             # counted calls to gcd
 PUBLIC_LIMIT = 2           # calls to info
 LARGEST_BUILT_IN = 500     # the largest prime used to build the smooth p - 1
 FERMAT_CAP = 200_000       # a smooth-pminus1 modulus needs more Fermat steps than this
-STAGE_TWO_BOUND = 400_000  # the lab's p-1 method also allows one prime up to this bound
 
 
 class GameError(Exception):
@@ -50,7 +49,7 @@ class Outcome:
 # --- primes -----------------------------------------------------------------
 
 def is_probable_prime(value: int) -> bool:
-    """Miller-Rabin with the first 13 primes as bases (proven exact below 3.3 * 10^24)."""
+    """Miller-Rabin with the first 13 primes as bases (a composite passes with negligible probability)."""
     if value < 2:
         return False
     small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
@@ -87,18 +86,6 @@ def primes_through(limit: int) -> list[int]:
     return [value for value in range(2, limit + 1) if sieve[value]]
 
 
-def prime_factors(value: int) -> list[int]:
-    """The prime factors of a small number, smallest first, with repeats."""
-    found = []
-    divisor = 2
-    while divisor * divisor <= value:
-        while value % divisor == 0:
-            found.append(divisor)
-            value //= divisor
-        divisor += 1 if divisor == 2 else 2
-    return found + [value] if value > 1 else found
-
-
 def random_prime(bits: int) -> int:
     while True:
         candidate = secrets.randbits(bits) | (1 << (bits - 1)) | 1
@@ -113,20 +100,20 @@ def next_prime(value: int) -> int:
     return candidate
 
 
-def safe_prime(bits: int) -> int:
-    while True:
-        p = 2 * random_prime(bits - 1) + 1
-        if is_probable_prime(p):
-            return p
-
-
-def smooth_minus_one_prime(bits: int) -> int:
+def reachable_prime(bits: int) -> int:
+    """A prime p of exactly `bits` bits where p - 1 divides the product of all prime powers up
+    to SMOOTH_BOUND, so the p-1 method always reaches it."""
     pool = primes_through(LARGEST_BUILT_IN)
     while True:
         product = 2
-        while product < 1 << (bits - 1):
-            product *= secrets.choice(pool)
-        if is_probable_prime(product + 1):
+        powers = {2: 2}
+        while product.bit_length() < bits:
+            prime = secrets.choice(pool)
+            power = powers.get(prime, 1) * prime
+            if power <= SMOOTH_BOUND:
+                powers[prime] = power
+                product *= prime
+        if product.bit_length() == bits and is_probable_prime(product + 1):
             return product + 1
 
 
@@ -149,34 +136,19 @@ def pminus1_factor(n: int, bound: int = SMOOTH_BOUND) -> int | None:
     return factor if 1 < factor < n else None
 
 
-def resists_other_methods(p: int, q: int) -> bool:
-    """True when the lab's p-1 and p+1 methods both find nothing in p * q."""
-    def smooth(value: int) -> bool:
-        return prime_factors(value)[-1] <= SMOOTH_BOUND
-
-    def second_stage(value: int) -> bool:
-        factors = prime_factors(value)
-        return factors[-1] <= STAGE_TWO_BOUND and all(factor <= SMOOTH_BOUND for factor in factors[:-1])
-
-    # p-1 also fails when it catches p and q together: then its gcd is N.
-    return (not any(smooth(value) for value in (p - 1, p + 1, q - 1, q + 1))
-            and second_stage(p - 1) == second_stage(q - 1))
-
-
 def fresh_primes(weakness: str) -> tuple[int, int]:
-    """Two primes with the named weakness, where the other methods of the lab do not work."""
+    """Two primes with the named weakness, where the method for the other weakness does not work."""
     half = BITS // 2
     while True:
         if weakness == "close-primes":
             p = random_prime(half)
             q = next_prime(p + 2)
-            if resists_other_methods(p, q):
+            if fermat_steps(p, q) < FERMAT_CAP and pminus1_factor(p * q) is None:
                 return p, q
         elif weakness == "smooth-pminus1":
-            p = smooth_minus_one_prime(half)
-            q = safe_prime(half)
-            if (p != q and pminus1_factor(p * q) is not None and fermat_steps(p, q) > FERMAT_CAP
-                    and prime_factors(p + 1)[-1] > SMOOTH_BOUND):
+            p = reachable_prime(half)
+            q = random_prime(half)
+            if pminus1_factor(p * q) is not None and fermat_steps(p, q) > FERMAT_CAP:
                 return p, q
         else:
             raise ValueError(f"unknown weakness {weakness!r}")

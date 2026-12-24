@@ -270,16 +270,15 @@ describe('fresh games', () => {
       const info = await game.oracles.info(undefined) as { n: string; weakness: string; factor_bytes: number };
       const n = BigInt(info.n);
       const bits = n.toString(2).length;
-      expect(bits).toBeGreaterThanOrEqual(47);
-      expect(bits).toBeLessThanOrEqual(56);
+      expect(bits).toBeGreaterThanOrEqual(511);
+      expect(bits).toBeLessThanOrEqual(512);
       expect(info.factor_bytes).toBe(Math.ceil(bits / 8));
       seen.set(info.weakness, [...(seen.get(info.weakness) ?? []), n]);
     }
     // A fair choice shows only one weakness in 24 games with probability 2^-23.
     expect([...seen.keys()].sort()).toEqual(['close-primes', 'smooth-pminus1']);
     const all = [...seen.values()].flat();
-    // Close primes of 24 bits give only tens of thousands of different N, so two equal ones are possible.
-    expect(new Set(all).size).toBeGreaterThanOrEqual(22);
+    expect(new Set(all).size).toBe(24);
     for (const n of seen.get('close-primes')!) {
       // Fermat's search finds the primes at its first try, and the second prime is the next one.
       const a = isqrtCeil(n);
@@ -300,7 +299,8 @@ describe('fresh games', () => {
       let rest = p - 1n;
       for (const prime of primesThrough(500)) while (rest % BigInt(prime) === 0n) rest /= BigInt(prime);
       expect(rest).toBe(1n);
-      expect(isProbablePrime(n / p) && isProbablePrime((n / p - 1n) / 2n)).toBe(true);
+      expect(isProbablePrime(n / p)).toBe(true);
+      expect([p.toString(2).length, (n / p).toString(2).length]).toEqual([256, 256]);
     }
     expect(secure).toHaveBeenCalled();
     expect(weak).not.toHaveBeenCalled();

@@ -37,7 +37,7 @@ const owners = {
   'composite factor explained as a wrong product': detailOwner,
   'gcd calls not counted in the result': detailOwner,
   'only one weakness ever drawn': freshOwner,
-  'primes that do not have the named weakness': freshOwner,
+  'wrong weakness named': freshOwner,
 };
 
 const mutations = [
@@ -75,7 +75,7 @@ const mutations = [
   ['composite factor explained as a wrong product', ': words.details.prime,', ': words.details.product,'],
   ['gcd calls not counted in the result', 'return log.filter(({ counted }) => counted).length;', 'return log.filter(({ counted }) => !counted).length;'],
   ['only one weakness ever drawn', '(choice[0] & 1) === 0', '(choice[0] & 0) === 0'],
-  ['primes that do not have the named weakness', 'generateWeakN(weakness, {', "generateWeakN('smooth-pminus1', {"],
+  ['wrong weakness named', 'return { n, weakness, targetProved', "return { n, weakness: 'close-primes', targetProved"],
 ];
 
 function run(command, args) {

@@ -136,11 +136,11 @@ limitation is visible in that state.
    times, and audit a victim with four bounded single-key searches. Recovery must
    pass the existing independent verifier; a compromised key is an alarm.
 9. **Challenge** — write `recover(oracle) -> tuple[bytes, bytes]` in Python. Each game generates
-   a fresh small modulus (47 to 56 bits) with nearby primes or a smooth `p − 1`, checks that the
-   matching method works and that other bounded methods fail, and asks for two ascending unsigned
-   big-endian factors padded to the byte width of `N`. At this size a general method such as
-   Pollard rho also finishes in time, so a win shows that `N` was factored, not how; the panel
-   says so. The page gives each game 4 seconds. The downloadable `python/` kit plays the same game
+   a fresh modulus of about 512 bits with nearby primes or a smooth `p − 1`, checks that the
+   matching method works and that the method for the other weakness fails, and asks for two
+   ascending unsigned big-endian factors padded to the byte width of `N`. At this size a general method such as
+   Pollard rho does not finish in time, so a program has to use the weakness. The
+   page gives each game 4 seconds. The downloadable `python/` kit plays the same game
    with no third-party dependency, and runs the program in a separate process that sees only
    `info` and `gcd`.
 
@@ -261,11 +261,11 @@ npm run test:claims  # the claims suite, on every configured browser project
 npm run test:a11y  # axe-core WCAG 2.1 A/AA gate, including 320px
 npm run test:challenge-mutations # 19 deliberate mistakes in the game
 npm run test:corpus-mutations # concrete build/hash/assertion/restore checks
-python3 -m unittest discover -s python/tests -v # offline kit: 22 tests (npm test runs them too)
+python3 -m unittest discover -s python/tests -v # offline kit: 23 tests (npm test runs them too)
 ```
 
 Current rollout counts: 14 Vitest files / 184 tests, 224 production browser and claim tests across
-Chromium desktop/mobile, Firefox and WebKit, four production-build accessibility drives, 22
+Chromium desktop/mobile, Firefox and WebKit, four production-build accessibility drives, 23
 standard-library Python-kit tests, and 19 killed Challenge mutations. The browser solution is
 expected to recover 10/10 proved weak moduli; the trivial `(1, N)` control is expected to recover
 0/10.

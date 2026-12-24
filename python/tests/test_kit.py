@@ -58,7 +58,7 @@ class FreshPrimes(unittest.TestCase):
     def test_close_primes(self):
         for _ in range(20):
             p, q = oracle.fresh_primes("close-primes")
-            self.assertEqual(p.bit_length(), 24)
+            self.assertEqual(p.bit_length(), 256)
             self.assertEqual(q, oracle.next_prime(p + 2))
             self.assertEqual(oracle.fermat_steps(p, q), 0)
             self.assertIsNone(oracle.pminus1_factor(p * q))
@@ -66,12 +66,32 @@ class FreshPrimes(unittest.TestCase):
     def test_smooth_p_minus_1(self):
         for _ in range(20):
             p, q = oracle.fresh_primes("smooth-pminus1")
-            self.assertLessEqual(oracle.prime_factors(p - 1)[-1], 500)
-            self.assertEqual(q.bit_length(), 24)
-            self.assertTrue(oracle.is_probable_prime((q - 1) // 2))
+            rest = p - 1
+            for prime in oracle.primes_through(500):
+                while rest % prime == 0:
+                    rest //= prime
+            self.assertEqual(rest, 1)
+            self.assertEqual((p.bit_length(), q.bit_length()), (256, 256))
             self.assertEqual(oracle.pminus1_factor(p * q), p)
             self.assertGreater(oracle.fermat_steps(p, q), 200_000)
-            self.assertIn((p * q).bit_length(), range(47, 57))
+            self.assertIn((p * q).bit_length(), range(511, 513))
+
+    def test_a_general_method_does_not_win(self):
+        # Pollard rho factors a 48-bit N in milliseconds. Here it runs out of time.
+        rho = program(
+            "from math import gcd\n"
+            "n = int(oracle.info()['n'])\n"
+            "x = y = 2\n"
+            "d = 1\n"
+            "while d == 1:\n"
+            "    x = (x * x + 1) % n\n"
+            "    y = (y * y + 1) % n\n"
+            "    y = (y * y + 1) % n\n"
+            "    d = gcd(x - y, n)\n"
+            "return d.to_bytes(64, 'big'), (n // d).to_bytes(64, 'big')"
+        )
+        for weakness in oracle.WEAKNESSES:
+            self.assertIn("took longer than 1 seconds", stopped(rho, create_game(weakness=weakness), 1))
 
     def test_primality_against_trial_division(self):
         self.assertEqual([n for n in range(2, 5000) if oracle.is_probable_prime(n)], oracle.primes_through(4999))
@@ -81,8 +101,7 @@ class FreshPrimes(unittest.TestCase):
     def test_every_game_has_new_primes_from_the_secrets_module(self):
         with mock.patch("random.random", side_effect=AssertionError), mock.patch("random.getrandbits", side_effect=AssertionError):
             infos = [create_game().info() for _ in range(40)]
-        # Close primes of 24 bits give only tens of thousands of different N, so two equal ones are possible.
-        self.assertGreaterEqual(len({info["n"] for info in infos}), 38)
+        self.assertEqual(len({info["n"] for info in infos}), 40)
         # A fair choice shows one weakness in 40 games only with probability 2^-39.
         self.assertEqual({info["weakness"] for info in infos}, set(oracle.WEAKNESSES))
 
@@ -258,7 +277,7 @@ class Runner(unittest.TestCase):
         self.assertIn("0/10 wins", run().stdout)  # the starter, 10 games
         with tempfile.TemporaryDirectory() as folder:
             cheat = Path(folder) / "cheat.py"
-            cheat.write_text(program("width = 6\nreturn oracle._p.to_bytes(width, 'big'), oracle._q.to_bytes(width, 'big')"), encoding="utf-8")
+            cheat.write_text(program("width = 64\nreturn oracle._p.to_bytes(width, 'big'), oracle._q.to_bytes(width, 'big')"), encoding="utf-8")
             failed = run("--solution", str(cheat), "--trials", "5")
         self.assertEqual(failed.returncode, 1)
         self.assertIn("The oracle has no method '_p'", failed.stdout)
