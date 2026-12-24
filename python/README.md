@@ -23,7 +23,7 @@ chosen. Every game has new primes and one of two weaknesses, chosen at random:
 - `close-primes`: q is the next prime after p;
 - `smooth-pminus1`: every prime factor of p − 1 is at most 500, and q is a random prime.
 
-Each prime has 256 bits, so N has about 512 bits (155 digits). Before a game starts, the
+Each prime has 256 bits, so N has about 512 bits (154 or 155 digits). Before a game starts, the
 kit checks that the method for this weakness works and that the method for the other
 weakness does not. Use Python's `math.isqrt` for square roots: `math.sqrt` is not exact
 for numbers of this size.

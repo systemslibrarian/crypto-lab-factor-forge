@@ -64,7 +64,7 @@ export const factorExercise: StudentExercise<readonly [Uint8Array, Uint8Array]> 
   },
   card: withFermatReading({
     construction:
-      `N = p × q, with two fresh random primes in every game. Each prime has 256 bits, so N has about 512 bits (155 digits). With “close-primes”, q is the next prime after p. With “smooth-pminus1”, every prime factor of p − 1 is at most 500, and q is a random prime.`,
+      `N = p × q, with two fresh random primes in every game. Each prime has 256 bits, so N has about 512 bits (154 or 155 digits). With “close-primes”, q is the next prime after p. With “smooth-pminus1”, every prime factor of p − 1 is at most 500, and q is a random prime.`,
     game:
       'You get N and the name of its weakness, chosen at random. Return the two prime factors.',
     budget:

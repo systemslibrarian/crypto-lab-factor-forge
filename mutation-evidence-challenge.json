@@ -1,125 +1,125 @@
 {
-  "recordedAt": "2026-12-24T10:18:40.184Z",
+  "recordedAt": "2026-12-24T12:19:13.577Z",
   "baselinePassed": true,
-  "baselineArtifactSha256": "c97ee903ea45f4b54b93dd756abf050c651a9d48bd5851f380fd263978dfa702",
+  "baselineArtifactSha256": "e408e97f04e36c9390b87308763d932de5f706ee7463a086131b25fc4ccbc2db",
   "sourceSha256": "e70874f83504f9d5e43ea85de8fe4b83e36c22cf2aa9328b44e47088451616f6",
   "mutations": [
     {
       "name": "ascending-order condition omitted",
       "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
-      "mutantArtifactSha256": "75e605fa927582cf3646aca14733e512bd8e24b482faf9f069f6f8b2aa035cdb",
+      "mutantArtifactSha256": "64b17a3741f325212a0dee16fd414ce1536ea3e577d0581cb5d57a5503584565",
       "killed": true
     },
     {
       "name": "multiply-back condition omitted",
       "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
-      "mutantArtifactSha256": "2fbb654d8835ff4312ca60959b61a397966b5434644f041bf0bbed60a49475b2",
+      "mutantArtifactSha256": "40c527a70c3163bb72eaaad1007ce8cd4446e81d70a65b87dc254ed88508324f",
       "killed": true
     },
     {
       "name": "left primality condition omitted",
       "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
-      "mutantArtifactSha256": "352bd3b658f5ad7934bfa5687b5271537b057d1457f5af2281e09c2be43739a1",
+      "mutantArtifactSha256": "dde6e802e3b6a540cd9bf85731cdce9cedcca99b6376c59bb4b6cd8bb77a0dab",
       "killed": true
     },
     {
       "name": "right primality condition omitted",
       "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
-      "mutantArtifactSha256": "d14f8c2587ac28d4c9d2a1a4c175bd62e334a6b0405fbdef8a7af075369ae55e",
+      "mutantArtifactSha256": "948f599059ab795c210058d683343beacde74e2fa25e0ff048b0fcbdb8768453",
       "killed": true
     },
     {
       "name": "wrong product accepted",
       "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
-      "mutantArtifactSha256": "ad12d6a4ba2ced5d7f7e65e5244c8c6e71f2beb0bb9df42623a1a412be32431e",
+      "mutantArtifactSha256": "cbd6085fb37c1c06fdb64e24cd01d67d00a8592e2823fac4ef155f356986030e",
       "killed": true
     },
     {
       "name": "short first factor accepted",
       "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
-      "mutantArtifactSha256": "94adc21a415531e1fae913ac81ceca7071090491bec5662edf0f56177f942596",
+      "mutantArtifactSha256": "0dcc1de3860ce769e920a21284e2175357b44080205d13dc71ca24c6c1954598",
       "killed": true
     },
     {
       "name": "three-value result accepted",
       "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
-      "mutantArtifactSha256": "ec3de9c71d6ee7b4f98e2933f8ae0111d99de63d90aa992a3c4562e4bb050de6",
+      "mutantArtifactSha256": "0429001347286b8d5dd84372780a5227aedd25c9c80e222e378f9e54428a0f6d",
       "killed": true
     },
     {
       "name": "target-method proof omitted",
       "owner": "refuses an invalid or unproved platform sample before exposing an oracle",
-      "mutantArtifactSha256": "18300c694d289b67a8e45585835f3c227e80fc46485182b9c3ae9e3aab17014f",
+      "mutantArtifactSha256": "fa799fd736d78190b8c2e775f9242d12567af5282ad6d92bad0fd6b0f20c7c1f",
       "killed": true
     },
     {
       "name": "resistance proof omitted",
       "owner": "refuses an invalid or unproved platform sample before exposing an oracle",
-      "mutantArtifactSha256": "c66e4d2dd326319d282d86045c724f50aa84a0eae9f5feab37dcd06501cac16b",
+      "mutantArtifactSha256": "cfe7c1b70df46312027a641a2a72b2863e93fa658e856cda3664bdbac5a04fcf",
       "killed": true
     },
     {
       "name": "fifth gcd call allowed",
       "owner": "pins the public method bounds and shared fixture widths",
-      "mutantArtifactSha256": "16927ad36b9213703e69d3c2d87ebcaac10aeb48f68d9b3af7f3d732653827be",
+      "mutantArtifactSha256": "2f3ca0d407b27addebc78db2c98270e00da9ed27e5a90eea703ba7ca773beed8",
       "killed": true
     },
     {
       "name": "leading-zero gcd input accepted",
       "owner": "enforces canonical decimal gcd input and both call budgets",
-      "mutantArtifactSha256": "a5507fcfd1ce3631c6e83a65fe7d6c07d9a63e911f050853756bfc69cb373163",
+      "mutantArtifactSha256": "7d806903216cb6c16c29f90ef10635a1a9db88ed4278bd31bbf15f450b364efb",
       "killed": true
     },
     {
       "name": "numbers above 255 accepted as bytes",
       "owner": "rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas",
-      "mutantArtifactSha256": "ea234fd3719410d6b1439c7751e78aa976728a56e08067cfd8b5a412a3f307e4",
+      "mutantArtifactSha256": "0d37ae21ae0e69b122ac1137ce1dfd89be2c5cffad55236014ecc5d21e2a40b7",
       "killed": true
     },
     {
       "name": "third info call allowed",
       "owner": "pins the public method bounds and shared fixture widths",
-      "mutantArtifactSha256": "67588fe6e4a949190ae71b58f32c454fdea0593652ed645b34dd3069fa65e96f",
+      "mutantArtifactSha256": "c51010dc69c4fc89c19b52d86459a3ccac23037006ee122b2e844b536a3ebfdc",
       "killed": true
     },
     {
       "name": "gcd computed with a wrong modulus",
       "owner": "reproduces the independent close-primes gcd fixture",
-      "mutantArtifactSha256": "0067faa9a273e6cb92b2bf8b811488e781be258e2df56080d932138df2dd9520",
+      "mutantArtifactSha256": "c5dfae77ef1f14713eb022198e9bfa2d7b9ca0ce863f125d4119696ae985a240",
       "killed": true
     },
     {
       "name": "win title shown for a loss",
       "owner": "says what was wrong with each lost answer, and counts the gcd calls of a won one",
-      "mutantArtifactSha256": "24170bf96da0cae9a5082fc33dbc3b8e0c7893cc9254a9c4ad0ff1a007d66e45",
+      "mutantArtifactSha256": "a8e4f4f2473e332c8331bdd5dde945e21becde55b3200032d44062c026a7dc06",
       "killed": true
     },
     {
       "name": "composite factor explained as a wrong product",
       "owner": "says what was wrong with each lost answer, and counts the gcd calls of a won one",
-      "mutantArtifactSha256": "f9dd48728b6461e0c1273bb7b56f9ab53afb02eb4424f954b1bee08d41fb6510",
+      "mutantArtifactSha256": "d5b6a1a6bc4e5777b2e75c5d5adc82f3f26bd8f16fb5e2aa417b89874c116a61",
       "killed": true
     },
     {
       "name": "gcd calls not counted in the result",
       "owner": "says what was wrong with each lost answer, and counts the gcd calls of a won one",
-      "mutantArtifactSha256": "1b5fab58a84798c45b256baf11c888dcefb97705bd96e0948bea06cfd958ad16",
+      "mutantArtifactSha256": "9b452e427ea102556f74868b4af928d958bcd27d44e31d911deb4b157761e165",
       "killed": true
     },
     {
       "name": "only one weakness ever drawn",
       "owner": "draws both weaknesses, new primes and the stated size from the secure random source",
-      "mutantArtifactSha256": "1c7b4d67bd1105fca96edf0a036de6ac337ec86955be5c6045c968244991bfd4",
+      "mutantArtifactSha256": "6accbdf2b36d0143375dda840a90905ebd6601bf5b5514d1eac8ae7730691076",
       "killed": true
     },
     {
       "name": "wrong weakness named",
       "owner": "draws both weaknesses, new primes and the stated size from the secure random source",
-      "mutantArtifactSha256": "c461ee9ef595ffc7c612e08d8bacf3559c5218b870dfdbecf0d8e6ce67fe32ae",
+      "mutantArtifactSha256": "b2eee5bae0e9b0d5460daa5ad58256bdf8a025b319d263b245e0a5a7d643a511",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "c97ee903ea45f4b54b93dd756abf050c651a9d48bd5851f380fd263978dfa702",
+  "restoredArtifactSha256": "e408e97f04e36c9390b87308763d932de5f706ee7463a086131b25fc4ccbc2db",
   "allKilled": true
 }
