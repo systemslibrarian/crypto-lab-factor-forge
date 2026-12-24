@@ -12,6 +12,7 @@ def _primes_through(limit: int) -> list[int]:
 
 
 def _fermat(n: int) -> tuple[int, int]:
+    # n = a*a - b*b = (a - b)(a + b). Close primes: a is just above the square root of n.
     a = isqrt(n)
     if a * a < n:
         a += 1
@@ -24,6 +25,8 @@ def _fermat(n: int) -> tuple[int, int]:
 
 
 def _pollard_pminus1(oracle, n: int, bound: int) -> tuple[int, int]:
+    # Raise 2 to every prime power up to the bound. If p - 1 has only small prime
+    # factors, the result is 1 modulo p, so p divides both value - 1 and n.
     value = 2
     for prime in _primes_through(bound):
         power = prime
@@ -32,7 +35,7 @@ def _pollard_pminus1(oracle, n: int, bound: int) -> tuple[int, int]:
         value = pow(value, power, n)
     factor = int(oracle.gcd(str(value - 1)))
     if factor in (1, n):
-        raise RuntimeError("the declared p-minus-one setup did not expose one factor")
+        raise RuntimeError("the p-1 method found no factor")
     return factor, n // factor
 
 
@@ -45,6 +48,6 @@ def recover(oracle) -> tuple[bytes, bytes]:
     elif public["weakness"] == "smooth-pminus1":
         factors = _pollard_pminus1(oracle, n, public["smooth_bound"])
     else:
-        raise ValueError("unknown weakness family")
+        raise ValueError("unknown weakness")
     smaller, larger = sorted(factors)
     return smaller.to_bytes(width, "big"), larger.to_bytes(width, "big")

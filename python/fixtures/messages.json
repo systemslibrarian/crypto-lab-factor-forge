@@ -1,0 +1,23 @@
+{
+  "source": "The words of the weak-modulus game. src/challenge/factor-recovery.ts (the page) and python/oracle.py (the kit) both read them from this file, so the page and the kit say the same thing. The texts marked shared_ are written by the shared runner on the page (crypto-lab-hidden-bit game-kit.ts); the kit repeats them, and a unit test checks them against the page.",
+  "exercise": "factor-forge-weak-modulus-recovery",
+  "errors": {
+    "gcd_input": "oracle.gcd(value) needs one whole number, 0 or more, written as text without leading zeros, for example oracle.gcd(str(x)).",
+    "answer_shape": "recover(oracle) must return tuple[bytes, bytes]: (smaller_factor, larger_factor).",
+    "answer_type": "The {which} factor that recover(oracle) returns must be bytes, for example factor.to_bytes({width}, 'big').",
+    "answer_length": "The {which} factor that recover(oracle) returns must be exactly {width} bytes, but it has {count}. Use factor.to_bytes({width}, 'big').",
+    "shared_info_limit": "This game allows at most 2 calls to its public helper oracles.",
+    "shared_over_budget": "Over budget: this game allows 4 oracle calls, and your program made call number {count} (oracle.gcd). The game ends as an error, never a win.",
+    "shared_ended": "This game has ended. Start a fresh game."
+  },
+  "titles": {
+    "won": "Prime factors recovered",
+    "lost": "Factor pair rejected"
+  },
+  "details": {
+    "won": "Your two numbers are prime, the smaller one comes first, and their product is N. Your program used {used} of {budget} oracle.gcd calls.",
+    "order": "The first number must be smaller than the second. Return (smaller_factor, larger_factor).",
+    "product": "The product of your two numbers is not N, or one of them is 1.",
+    "prime": "The product of your two numbers is N, but at least one of them is not prime."
+  }
+}

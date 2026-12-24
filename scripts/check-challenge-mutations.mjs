@@ -16,6 +16,8 @@ const original = readFileSync(join(root, sourceFile), 'utf8');
 const verdictOwner = 'rejects wrong order, trivial/composite pairs, wrong widths and wrong schemas';
 const proofOwner = 'refuses an invalid or unproved platform sample before exposing an oracle';
 const budgetOwner = 'enforces canonical decimal gcd input and both call budgets';
+const detailOwner = 'says what was wrong with each lost answer, and counts the gcd calls of a won one';
+const freshOwner = 'draws both weaknesses, new primes and the stated size from the secure random source';
 const owners = {
   'ascending-order condition omitted': verdictOwner,
   'multiply-back condition omitted': verdictOwner,
@@ -28,6 +30,14 @@ const owners = {
   'resistance proof omitted': proofOwner,
   'fifth gcd call allowed': 'pins the public method bounds and shared fixture widths',
   'leading-zero gcd input accepted': budgetOwner,
+  'numbers above 255 accepted as bytes': verdictOwner,
+  'third info call allowed': 'pins the public method bounds and shared fixture widths',
+  'gcd computed with a wrong modulus': 'reproduces the independent close-primes gcd fixture',
+  'win title shown for a loss': detailOwner,
+  'composite factor explained as a wrong product': detailOwner,
+  'gcd calls not counted in the result': detailOwner,
+  'only one weakness ever drawn': freshOwner,
+  'primes that do not have the named weakness': freshOwner,
 };
 
 const mutations = [
@@ -38,8 +48,8 @@ const mutations = [
   ['wrong product accepted', 'left * right === n;', 'true;'],
   [
     'short first factor accepted',
-    "readBytes(raw[0], 'recover(oracle) smaller factor', { exact: width }),",
-    "readBytes(raw[0], 'recover(oracle) smaller factor', { min: width - 1, max: width }),",
+    'if (bytes.length !== width) throw',
+    'if (bytes.length > width) throw',
   ],
   ['three-value result accepted', 'raw.length !== 2', 'raw.length < 2'],
   [
@@ -58,6 +68,14 @@ const mutations = [
     "!/^(?:0|[1-9][0-9]*)$/.test(raw)",
     "!/^[0-9]+$/.test(raw)",
   ],
+  ['numbers above 255 accepted as bytes', 'item >= 0 && item <= 255', 'item >= 0'],
+  ['third info call allowed', 'export const CHALLENGE_PUBLIC_LIMIT = 2;', 'export const CHALLENGE_PUBLIC_LIMIT = 3;'],
+  ['gcd computed with a wrong modulus', 'gcd(parseDecimal(raw), n)', 'gcd(parseDecimal(raw), n + 1n)'],
+  ['win title shown for a loss', 'title: won ? words.titles.won : words.titles.lost,', 'title: words.titles.won,'],
+  ['composite factor explained as a wrong product', ': words.details.prime,', ': words.details.product,'],
+  ['gcd calls not counted in the result', 'return log.filter(({ counted }) => counted).length;', 'return log.filter(({ counted }) => !counted).length;'],
+  ['only one weakness ever drawn', '(choice[0] & 1) === 0', '(choice[0] & 0) === 0'],
+  ['primes that do not have the named weakness', 'generateWeakN(weakness, {', "generateWeakN('smooth-pminus1', {"],
 ];
 
 function run(command, args) {

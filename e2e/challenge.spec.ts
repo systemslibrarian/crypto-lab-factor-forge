@@ -2,6 +2,11 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const SOLUTION = readFileSync(new URL('../python/solutions/weak_factor.py', import.meta.url), 'utf8');
+const STARTER = readFileSync(new URL('../python/starters/recover.py', import.meta.url), 'utf8');
+const WORDS = JSON.parse(readFileSync(new URL('../python/fixtures/messages.json', import.meta.url), 'utf8')) as {
+  errors: Record<string, string>;
+  details: Record<string, string>;
+};
 const NEGATIVE = `def recover(oracle) -> tuple[bytes, bytes]:
     public = oracle.info()
     n = int(public["n"])
@@ -69,7 +74,20 @@ test.describe('Python weak-modulus factor-recovery Challenge', () => {
     const firstId = await page.locator('#student-state').getAttribute('data-run-id');
     expect(await runBatch(page, NEGATIVE, 10)).toBe(0);
     expect(await page.locator('#student-state').getAttribute('data-run-id')).not.toBe(firstId);
-    await expect(page.locator('#student-stat-explanation')).toContainText('fresh proved weak moduli');
+    await expect(page.locator('#student-stat-explanation')).toContainText('fresh games in which your program returned two primes');
+  });
+
+  test('the starter prints N, loses with a reason, and the quick reference fits this game', async ({ page }) => {
+    await enter(page);
+    await expect(page.locator('#student-code')).toHaveValue(STARTER);
+    expect(await runBatch(page, STARTER, 10)).toBe(0);
+    const printed = page.getByRole('region', { name: 'Printed text of the last game' });
+    await expect(printed).toContainText(/n = \d{14,17} weakness: (close-primes|smooth-pminus1)/);
+    await expect(page.locator('#student-trial')).toContainText(WORDS.details.order!);
+    await expect(page.locator('#student-trace')).toContainText('smooth_bound: 10000');
+    const reference = page.locator('#student-python-reference');
+    await expect(reference).toContainText('returns two byte strings');
+    await expect(reference).not.toContainText('recover returns bytes');
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh and duplicates are ignored', async ({ page }) => {
@@ -105,6 +123,17 @@ test.describe('Python weak-modulus factor-recovery Challenge', () => {
     return bytes(width), bytes(width)
 `, 'Over budget'],
       ["def recover(oracle) -> tuple[bytes, bytes]:\n    raise ValueError('student boom')\n", 'student boom'],
+      ['def recover(oracle) -> tuple[bytes, bytes]:\n    return "3", "5"\n', 'The smaller factor that recover(oracle) returns must be bytes'],
+      ['def recover(oracle) -> tuple[bytes, bytes]:\n    return oracle._p, oracle._q\n', "The oracle has no method '_p'"],
+      // The first broken rule ends the game even when the program catches the error.
+      [`def recover(oracle) -> tuple[bytes, bytes]:
+    try:
+        oracle.gcd("01")
+    except Exception:
+        pass
+    width = oracle.info()["factor_bytes"]
+    return bytes(width), bytes(width)
+`, WORDS.errors.gcd_input!],
     ];
     for (const [source, message] of sources) {
       await page.locator('#student-code').fill(source);

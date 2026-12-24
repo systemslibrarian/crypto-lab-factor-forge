@@ -1,10 +1,10 @@
 import {
   createBudgetedGame,
-  readBytes,
   type KitLogEntry,
   type StudentGame,
 } from 'crypto-lab-hidden-bit/experiments';
 
+import words from '../../python/fixtures/messages.json';
 import { bitLength, gcd } from '../factor/bigint';
 import { millerRabin } from '../factor/primality';
 import { DEFAULT_PARAMS } from '../factor/types';
@@ -14,7 +14,10 @@ export type ChallengeWeakness = 'close-primes' | 'smooth-pminus1';
 
 export const CHALLENGE_GCD_BUDGET = 4;
 export const CHALLENGE_PUBLIC_LIMIT = 2;
+/** The size asked for. The close primes have 24 bits each; the prime with the smooth p - 1 may be larger. */
 export const CHALLENGE_BITS = 48;
+/** The words the student sees. The Python kit reads the same file. */
+export const CHALLENGE_WORDS = words;
 export const CHALLENGE_SMOOTH_BOUND = DEFAULT_PARAMS.smoothBound;
 
 export interface FactorChallengeSample {
@@ -51,9 +54,9 @@ const webPlatform: FactorChallengePlatform = {
   },
 };
 
-function parseDecimal(raw: unknown, where: string): bigint {
+function parseDecimal(raw: unknown): bigint {
   if (typeof raw !== 'string' || !/^(?:0|[1-9][0-9]*)$/.test(raw)) {
-    throw new TypeError(`${where} expects one canonical non-negative decimal string.`);
+    throw new TypeError(words.errors.gcd_input);
   }
   return BigInt(raw);
 }
@@ -64,13 +67,24 @@ function bytesToBigInt(value: Uint8Array): bigint {
   return out;
 }
 
+function parseFactor(raw: unknown, which: 'smaller' | 'larger', width: number): Uint8Array {
+  const fill = (text: string, count = 0): string =>
+    text.replaceAll('{which}', which).replaceAll('{width}', String(width)).replaceAll('{count}', String(count));
+  const isBytes = raw instanceof Uint8Array || (Array.isArray(raw)
+    && raw.every((item: unknown) => typeof item === 'number' && Number.isInteger(item) && item >= 0 && item <= 255));
+  if (!isBytes) throw new TypeError(fill(words.errors.answer_type));
+  const bytes = Uint8Array.from(raw as ArrayLike<number>);
+  if (bytes.length !== width) throw new TypeError(fill(words.errors.answer_length, bytes.length));
+  return bytes;
+}
+
 function parseFactorPair(raw: unknown, width: number): readonly [Uint8Array, Uint8Array] {
   if (!Array.isArray(raw) || raw.length !== 2) {
-    throw new TypeError('recover(oracle) must return tuple[bytes, bytes]: (smaller_factor, larger_factor).');
+    throw new TypeError(words.errors.answer_shape);
   }
   return [
-    readBytes(raw[0], 'recover(oracle) smaller factor', { exact: width }),
-    readBytes(raw[1], 'recover(oracle) larger factor', { exact: width }),
+    parseFactor(raw[0], 'smaller', width),
+    parseFactor(raw[1], 'larger', width),
   ];
 }
 
@@ -113,7 +127,7 @@ export function createFactorRecoveryChallenge(
       },
       gcd: {
         counted: true,
-        run: (raw) => String(gcd(parseDecimal(raw, 'oracle.gcd'), n)),
+        run: (raw) => String(gcd(parseDecimal(raw), n)),
       },
     },
     parseResult: (raw) => parseFactorPair(raw, width),
@@ -131,14 +145,14 @@ export function createFactorRecoveryChallenge(
 
       return {
         won,
-        title: won ? 'Prime factors recovered' : 'Factor pair rejected',
+        title: won ? words.titles.won : words.titles.lost,
         detail: won
-          ? `The two returned probable primes are in ascending order and multiply exactly to this trial’s N. The program used ${operations} of ${CHALLENGE_GCD_BUDGET} counted gcd calls.`
+          ? words.details.won.replace('{used}', String(operations)).replace('{budget}', String(CHALLENGE_GCD_BUDGET))
           : !ascending
-            ? 'Return two distinct factors in ascending order: smaller factor first.'
+            ? words.details.order
             : !multipliesBack
-              ? 'The two returned values are not nontrivial factors whose product is exactly this trial’s N.'
-              : 'Both returned values must pass the lab’s independent prime checks.',
+              ? words.details.product
+              : words.details.prime,
         record: {
           weakness: sample.weakness,
           factor_bytes: width,

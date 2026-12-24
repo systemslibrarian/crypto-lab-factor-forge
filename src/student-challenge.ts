@@ -9,8 +9,8 @@ import {
 import starter from '../python/starters/recover.py?raw';
 import solution from '../python/solutions/weak_factor.py?raw';
 import {
-  CHALLENGE_BITS,
   CHALLENGE_GCD_BUDGET,
+  CHALLENGE_PUBLIC_LIMIT,
   CHALLENGE_SMOOTH_BOUND,
   createFactorRecoveryChallenge,
 } from './challenge/factor-recovery';
@@ -44,43 +44,47 @@ function withFermatReading(card: StudentExerciseCard): StudentExerciseCard {
 export const PYTHON_STARTER = starter;
 export const PYTHON_WEAK_FACTOR = solution;
 
-const exercise: StudentExercise<readonly [Uint8Array, Uint8Array]> = {
+/** The shared quick reference says that recover returns bytes. Here it returns two byte strings. */
+export const QUICK_REFERENCE =
+  'In this lab, <code>recover(oracle)</code> returns two byte strings: <code>return smaller.to_bytes(width, "big"), larger.to_bytes(width, "big")</code>, where <code>width</code> is <code>factor_bytes</code> from <code>oracle.info()</code>.';
+
+export const factorExercise: StudentExercise<readonly [Uint8Array, Uint8Array]> = {
   id: 'factor-forge-weak-modulus-recovery',
   label: 'Recover both prime factors',
   description:
-    'Choose Fermat search or Pollard p−1 from the declared weakness, then return the two prime factors of the fresh modulus.',
+    'N is the product of two primes, and one mistake was made when they were chosen. Pick the method that fits the mistake, Fermat’s search or Pollard p−1, and find both primes.',
   inputHint:
-    'Return a tuple of two equal-width byte strings in ascending order. Pad each unsigned big-endian factor to the byte width of N.',
+    'Return (smaller_factor, larger_factor). Each factor is a byte string, most significant byte first, padded to factor_bytes bytes.',
   apiHint:
-    'def recover(oracle) reads info() for decimal N, weakness, width and bounds; gcd(str(value)) returns a decimal-string gcd.',
+    'oracle.info() returns a dict with n (N as decimal text), weakness, factor_bytes, smooth_bound and gcd_budget. oracle.gcd(str(x)) returns gcd(x, N) as decimal text.',
   metric: {
     kind: 'recovery',
     explanation:
-      'Recovery success is the fraction of fresh proved weak moduli for which two ascending probable primes multiply exactly to N. The reference method is exact under either generated setup; a blind factor pair has no useful chance at these widths.',
+      'Success rate: the share of fresh games in which your program returned two primes, the smaller one first, whose product is N. The worked solution is expected to win every game. Guessing two primes at random almost never wins.',
   },
   card: withFermatReading({
     construction:
-      `Fresh ${CHALLENGE_BITS}-bit teaching semiprimes generated with either nearby primes or one ${CHALLENGE_SMOOTH_BOUND}-smooth p−1.`,
+      `N = p × q, with two fresh random primes in every game. With “close-primes”, p has 24 bits and q is the next prime after p. With “smooth-pminus1”, every prime factor of p − 1 is at most 500, and q is a safe 24-bit prime. N has 47 to 56 bits: very small, because this is a classroom game.`,
     game:
-      'The weakness family and public modulus are disclosed. Recover both prime factors without access to the generator’s hidden pair.',
+      'You get N and the name of its weakness, chosen at random. Return the two prime factors.',
     budget:
-      `${CHALLENGE_GCD_BUDGET} counted gcd calls and two public info calls. Local integer arithmetic is unrestricted inside the external time limit.`,
+      `${CHALLENGE_GCD_BUDGET} calls to oracle.gcd per game. info() is free, at most ${CHALLENGE_PUBLIC_LIMIT} times. What your program computes by itself is not counted, also with Python’s own math.gcd, but a game may take at most 4 seconds.`,
     predict:
-      'Fermat search should recover every nearby-prime trial and Pollard p−1 should recover every smooth trial because the generator proves the matching condition before release.',
+      'Which method fits “close-primes”, and which fits “smooth-pminus1”? About how many steps will each one need, and how many games will your program win?',
   }),
   starter: 'async function attack(_oracle) { return [new Uint8Array(), new Uint8Array()]; }',
   python: {
     starter,
     apiHint:
-      'def recover(oracle) -> tuple[bytes, bytes] returns (smaller_factor, larger_factor), each padded to info()["factor_bytes"] unsigned big-endian bytes.',
+      `def recover(oracle) -> tuple[bytes, bytes]. oracle.info() gives n (as text), weakness, factor_bytes, smooth_bound (${CHALLENGE_SMOOTH_BOUND}) and gcd_budget. oracle.gcd(str(x)) gives gcd(x, n) as text.`,
   },
   worked: {
     source: 'async function attack(_oracle) { return [new Uint8Array(), new Uint8Array()]; }',
     pythonSource: solution,
-    title: 'Dispatch on the proved structural weakness',
-    prediction: 'Exact recovery on both generated families, within one gcd call for the p−1 branch.',
+    title: 'One method for each weakness',
+    prediction: 'It wins every game: with no oracle.gcd call for close-primes, and one for smooth-pminus1.',
     explanation:
-      'The solution searches upward from the integer square root when the primes are near, and builds the declared smooth exponent before one gcd when p−1 is smooth. It demonstrates two deliberate key-generation failures at toy size; it does not factor a general RSA modulus.',
+      `Close primes: N = a² − b² = (a − b)(a + b), where a is the middle between the two primes. When the primes are close, a is just above the square root of N, so the search finds it at its first try. Smooth p − 1: the solution raises 2 to the power M, the product of all prime powers up to ${CHALLENGE_SMOOTH_BOUND.toLocaleString('en-US')}. p − 1 has only small prime factors, so it divides M. Then 2^M is 1 modulo p, and gcd(2^M − 1, N) is p. It is not N, because q − 1 has a large prime factor. Both are mistakes in choosing primes. This does not show that a well-made RSA modulus is easy to factor.`,
   },
   createGame: () => createFactorRecoveryChallenge(),
 };
@@ -88,31 +92,32 @@ const exercise: StudentExercise<readonly [Uint8Array, Uint8Array]> = {
 export function mountFactorForgeChallenge(panel: HTMLElement): StudentWorkspace {
   panel.classList.add('student-workspace');
   return mountStudentWorkspace(panel, {
-    exercises: [exercise],
+    exercises: [factorExercise],
     kind: 'Recover',
     level: 'Intermediate',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    goal: 'Recover both prime factors of a fresh weak modulus by choosing the method that matches its declared structure.',
+    goal: 'Find both prime factors of a weak modulus N with the method that fits its weakness.',
     intro:
-      'Not every composite falls for the same reason. Your program receives a freshly generated teaching modulus and the structural mistake made while choosing its primes. It selects the matching attack and measures whether the returned prime pair really reconstructs that modulus.',
+      'An RSA modulus is safe only when its two primes are chosen well. In every game, someone chose them badly: they are too close together, or p − 1 has only small prime factors. Your program learns N and which mistake was made, and must find both primes.',
     rules:
-      `Each trial generates fresh probable primes, proves that the named bounded method succeeds and that an inappropriate bounded method fails, then exposes only N and the weakness family. Return two equal-width unsigned big-endian factors in ascending order. The checker independently tests both returned values for primality and exact multiplication; it never compares them with the generator’s retained pair. Invalid calls, malformed returns, exceptions and timeouts fail closed.`,
+      `Before a game starts, the page runs the lab’s own methods: the one that fits the weakness must factor N, and other methods, such as trial division up to 100,000, must fail within their step limits. You win if both numbers you return are prime, the smaller one comes first, and their product is N. A win shows that you factored N, not how: N is so small that a general method such as Pollard rho also finishes in time. If your program breaks a rule (a wrong call, a wrong return type, more than ${CHALLENGE_GCD_BUDGET} gcd calls, an error or more than 4 seconds), the game ends as an error, never as a win.`,
     runtimeHint:
-      'Every trial receives a fresh Python namespace and modulus. Python runs in an isolated worker with an external deadline; a timeout terminates it and a later Run starts clean.',
+      'Every game starts your program again, with a new N. Python runs in a closed part of the page with no access to the game. If a game takes more than 4 seconds, Python is stopped, and the next Run starts it again.',
     traceHint:
-      'The transcript contains only public trial data and gcd values requested by your program. It never prints the generator’s hidden factors before scoring.',
+      'This list shows every oracle call of the last game: info() with N and its weakness, and each gcd call with its result.',
     languages: ['python'],
     classroom: {
       title: 'A classroom experiment',
       steps: [
-        'Identify which prime-generation condition is declared.',
-        'Derive the matching Fermat or p−1 calculation.',
-        'Return both prime factors at the required fixed width.',
-        'Keep the conclusion scoped to proved weak teaching moduli.',
+        'Run the starter once and read what info() gives you.',
+        'Predict: which method fits which weakness, and about how many steps does each one need?',
+        'Write one branch for close-primes and one for smooth-pminus1.',
+        'Run 10 games and compare the success rate with your prediction.',
+        'Swap the two methods on purpose. What happens, and why?',
       ],
       handIn:
-        'Submit your Python program, completed run identifier, successes and Wilson interval, plus one sentence naming the structural mistake each branch exploits.',
+        'Hand in your program, the file that Export experiment JSON saves, and one sentence for each weakness: what was the mistake, and how does your method use it?',
     },
     defaultTrials: 10,
     maxTrials: 20,
@@ -121,5 +126,17 @@ export function mountFactorForgeChallenge(panel: HTMLElement): StudentWorkspace 
       label: 'Download the Python kit',
     },
     exportFilename: 'factor-forge-prime-recovery.json',
+    onMount: (mounted) => {
+      // The starter prints N. The printed-text box and its section share one name, which axe
+      // reports as two landmarks with the same name; the box gets a name of its own.
+      const printed = mounted.querySelector('#student-output');
+      printed?.removeAttribute('aria-labelledby');
+      printed?.setAttribute('aria-label', 'Printed text of the last game');
+      for (const item of mounted.querySelectorAll('#student-python-reference li')) {
+        const text = item.textContent ?? '';
+        if (text.includes('recover returns bytes')) item.innerHTML = QUICK_REFERENCE;
+        else if (text.includes('byte format on the card')) item.remove();
+      }
+    },
   });
 }
