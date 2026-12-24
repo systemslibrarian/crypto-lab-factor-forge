@@ -26,7 +26,7 @@ chosen. Every game has new primes and one of two weaknesses, chosen at random:
 
 N has 47 to 56 bits. That is very small, because this is a classroom game. Before a
 game starts, the kit checks that the method for this weakness works and that the
-lab's other methods do not.
+method for the other weakness does not.
 
 - Write `def recover(oracle) -> tuple[bytes, bytes]:`.
 - `oracle.info()` returns a dict: `n` (N as decimal text), `weakness`,
